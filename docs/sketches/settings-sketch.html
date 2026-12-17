@@ -23,12 +23,13 @@ table{width:100%;border-collapse:collapse}td{padding:10px 6px;border-bottom:1px 
 .sw{display:inline-block;width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;vertical-align:middle}.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:#fff}.sw.on{background:var(--acc)}.sw.on::after{left:16px}.set{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.set:last-child{border-bottom:0}.set small{display:block;color:var(--mute);font-size:12px}</style>
 </head><body>
 <h1>Cinémoire - Settings sketch</h1>
-<p class="s">Wireframe for owner approval (CNM-D6). No Settings code starts until it is approved. Same look as the other sketches.</p>
-<h2>4. Settings window (540 x 520 px)</h2>
+<p class="s">Wireframe for owner approval (CNM-D6). The owner approved the four-row version ("Duyệt") and asked to repeat the bandwidth limit here ("Lặp lại trong Settings"); this version adds that row and needs approval before that row is built. Same look as the other sketches.</p>
+<h2>4. Settings window (540 x 580 px)</h2>
 <p class="s">Opened from the tray menu entry Settings. Created on demand, destroyed on close. Changes apply at once; there is no Save button.</p>
 <div class="row">
  <div class="win" style="width:540px"><div class="tb"><span>Cinémoire - Settings</span><span></span></div><div class="bd" style="padding:8px 22px 14px">
   <div class="set"><div>Recording folder<small>Where OBS saves recordings. New files here are uploaded.</small></div><div class="box" style="margin:0">D:\Recordings &nbsp; [ Change ]</div></div>
+  <div class="set"><div>Bandwidth limit<small>Same choice as in the tray menu. Applies to the running upload at once.</small></div><div class="box" style="margin:0">No limit &nbsp; &#9662;</div></div>
   <div class="set"><div>Start with Windows<small>Starts Cinémoire in the tray when you sign in to Windows.</small></div><span class="sw on"></span></div>
   <div class="set"><div>OBS connection (obs-websocket)<small>Off. Folder watching already detects finished recordings.</small></div><span class="sw"></span></div>
   <div class="set"><div>Google account<small>Signed in as the channel name.</small></div><span class="btn">Set up again</span></div>
@@ -37,7 +38,8 @@ table{width:100%;border-collapse:collapse}td{padding:10px 6px;border-bottom:1px 
 </div>
 <h2>Acceptance</h2>
 <ul class="ac">
-<li>Rows: Recording folder, Start with Windows, OBS connection, Google account. Nothing else.</li>
+<li>Rows: Recording folder, Bandwidth limit, Start with Windows, OBS connection, Google account. Nothing else.</li>
+<li>Bandwidth limit offers No limit, 2, 5, 10 MB/s and Custom, the same as the tray menu; changing it in either place updates the other and the running upload at once, and it survives a restart.</li>
 <li>Recording folder shows the current path; Change opens a folder picker; a folder that does not exist is refused with one line of text.</li>
 <li>Start with Windows is on for a new install; unticking it removes the Windows startup entry at once, ticking it adds it. No administrator rights are needed.</li>
 <li>The OBS connection switch is off and changes nothing else in this version.</li>
