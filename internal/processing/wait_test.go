@@ -151,3 +151,52 @@ func TestYouTubeNotFound(t *testing.T) {
 		t.Fatal("expected error")
 	}
 }
+
+func TestWaitNotFoundLimit(t *testing.T) {
+	var s []time.Duration
+	f := &fake{seq: []Status{{}}, err: []error{ErrNotFound, ErrNotFound, ErrNotFound, ErrNotFound, ErrNotFound}}
+	r, err := Wait(context.Background(), f, "v", opts(&s))
+	if err != nil || r.State != Failed || r.Reason != "video no longer available on YouTube" {
+		t.Fatalf("got %+v %v", r, err)
+	}
+	if f.n != 5 || len(s) != 4 {
+		t.Fatalf("polls %d, sleeps %v", f.n, s)
+	}
+	for _, d := range s {
+		if d != time.Second {
+			t.Fatalf("sleep %v, want interval", d)
+		}
+	}
+}
+
+func TestWaitNotFoundThenProcessed(t *testing.T) {
+	var s []time.Duration
+	f := &fake{seq: []Status{st("processed")}, err: []error{ErrNotFound, ErrNotFound}}
+	r, err := Wait(context.Background(), f, "v", opts(&s))
+	if err != nil || r.State != Done {
+		t.Fatalf("got %+v %v", r, err)
+	}
+}
+
+func TestWaitNotFoundResetByFound(t *testing.T) {
+	var s []time.Duration
+	nf := ErrNotFound
+	f := &fake{seq: []Status{{}, {}, {}, {}, st("uploaded"), {}, {}, {}, {}, st("processed")},
+		err: []error{nf, nf, nf, nf, nil, nf, nf, nf, nf}}
+	r, err := Wait(context.Background(), f, "v", opts(&s))
+	if err != nil || r.State != Done {
+		t.Fatalf("got %+v %v", r, err)
+	}
+}
+
+func TestWaitNotFoundInterleavedWithTransient(t *testing.T) {
+	var s []time.Duration
+	tr := errors.New("boom")
+	nf := ErrNotFound
+	f := &fake{seq: []Status{{}, {}, {}, {}, {}, {}, {}, {}, st("processed")},
+		err: []error{nf, nf, tr, nf, nf, tr, nf, nf}}
+	r, err := Wait(context.Background(), f, "v", opts(&s))
+	if err != nil || r.State != Done {
+		t.Fatalf("got %+v %v", r, err)
+	}
+}

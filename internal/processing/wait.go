@@ -46,10 +46,16 @@ type Options struct {
 	Max time.Duration
 	// Sleep waits for d or until ctx ends. Default uses a timer.
 	Sleep func(ctx context.Context, d time.Duration) error
+	// NotFoundLimit is how many consecutive not-found answers mark the video
+	// as gone. Default 5.
+	NotFoundLimit int
 }
 
 // ErrTimeout is returned when Max passes before a final status.
 var ErrTimeout = errors.New("processing: timed out waiting for the video")
+
+// ErrNotFound is returned by a Fetcher when YouTube does not list the video.
+var ErrNotFound = errors.New("processing: video not found")
 
 // ErrNotPrivate is returned when the video is not private.
 var ErrNotPrivate = errors.New("processing: video is not private")
@@ -76,12 +82,16 @@ func Wait(ctx context.Context, f Fetcher, videoID string, o Options) (Result, er
 	if o.Max <= 0 {
 		o.Max = 6 * time.Hour
 	}
+	if o.NotFoundLimit <= 0 {
+		o.NotFoundLimit = 5
+	}
 	if o.Sleep == nil {
 		o.Sleep = sleep
 	}
 	var waited time.Duration
 	backoff := o.Interval
 	var lastErr error
+	notFound := 0
 	for {
 		if err := ctx.Err(); err != nil {
 			return Result{}, err
@@ -89,7 +99,18 @@ func Wait(ctx context.Context, f Fetcher, videoID string, o Options) (Result, er
 		st, err := f.Status(ctx, videoID)
 		delay := o.Interval
 		switch {
+		case errors.Is(err, ErrNotFound):
+			if cerr := ctx.Err(); cerr != nil {
+				return Result{}, cerr
+			}
+			notFound++
+			if notFound >= o.NotFoundLimit {
+				return Result{State: Failed, Reason: "video no longer available on YouTube"}, nil
+			}
+			lastErr = err
+			backoff = o.Interval
 		case err != nil:
+			notFound = 0
 			if cerr := ctx.Err(); cerr != nil {
 				return Result{}, cerr
 			}
@@ -97,6 +118,7 @@ func Wait(ctx context.Context, f Fetcher, videoID string, o Options) (Result, er
 			delay = backoff
 			backoff = min(backoff*2, maxBackoff)
 		default:
+			notFound = 0
 			lastErr = nil
 			backoff = o.Interval
 			if st.PrivacyStatus != "private" {

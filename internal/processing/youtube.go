@@ -2,7 +2,6 @@ package processing
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 
@@ -33,7 +32,7 @@ func (y *YouTube) Status(ctx context.Context, videoID string) (Status, error) {
 		return Status{}, fmt.Errorf("processing: list video %s: %w", videoID, err)
 	}
 	if len(resp.Items) == 0 {
-		return Status{}, errors.New("processing: video " + videoID + " not found")
+		return Status{}, fmt.Errorf("%w: %s", ErrNotFound, videoID)
 	}
 	v := resp.Items[0]
 	var s Status
