@@ -17,7 +17,7 @@ code_ref: "unknown"
 | Phase 2 | Core: watch, queue, private upload with date, Recycle Bin | Phase 1 | done |
 | Phase 3 | Setup wizard (GCP project, OAuth) | Phase 2, sketch approved | done |
 | Phase 4 | Tray, settings, notifications | Phase 2, sketch approved | done |
-| Phase 5 | Packaging, single exe | Phase 3, Phase 4 | in progress |
+| Phase 5 | Packaging, single exe | Phase 3, Phase 4 | done |
 
 ## Phase 1: Spike
 
@@ -89,4 +89,5 @@ Queue window and tray menu sketches approved by the owner 2026-12-18; unblocked.
 
 ## Next action
 
-- Phase 5: finish the -uninstall additions, then the owner types the author name (one place: cmd/cinemoire/build/winres.ps1). A real -uninstall run and any push wait for the owner's go.
+- Released 0.1.0: https://github.com/the-khiem7/Cinemoire/releases/tag/v0.1.0 (tag v0.1.0 on 07484b7; Cinemoire.exe SHA-256 0ec3de91c12b5a3f131bc170f5bb01a73bea79a056073360621af33c7aed2f71).
+- Open: a real -uninstall run (needs a per-run yes); title bar and tray icon check in the running app; brand, full README and landing page with the frontdoor skills, each with a sketch for approval.
