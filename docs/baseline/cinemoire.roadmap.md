@@ -13,11 +13,11 @@ code_ref: "unknown"
 
 | Phase | Scope | Depends on | Status |
 |---|---|---|---|
-| Phase 1 | Spike: restart-safe upload, idle RAM | - | planned |
-| Phase 2 | Core: watch, queue, private upload with date, Recycle Bin | Phase 1 | planned |
-| Phase 3 | Setup wizard (GCP project, OAuth) | Phase 2, sketch approved | planned |
-| Phase 4 | Tray, settings, notifications | Phase 2, sketch approved | planned |
-| Phase 5 | Packaging, single exe | Phase 3, Phase 4 | planned |
+| Phase 1 | Spike: restart-safe upload, idle RAM | - | done |
+| Phase 2 | Core: watch, queue, private upload with date, Recycle Bin | Phase 1 | done |
+| Phase 3 | Setup wizard (GCP project, OAuth) | Phase 2, sketch approved | done |
+| Phase 4 | Tray, settings, notifications | Phase 2, sketch approved | done |
+| Phase 5 | Packaging, single exe | Phase 3, Phase 4 | in progress |
 
 ## Phase 1: Spike
 
@@ -89,4 +89,4 @@ Queue window and tray menu sketches approved by the owner 2026-12-18; unblocked.
 
 ## Next action
 
-- Orchestrator: draw the three sketches (setup wizard, queue window, tray menu) for owner approval, and start Phase 1 in parallel since it has no UI.
+- Phase 5: finish the -uninstall additions, then the owner types the author name (one place: cmd/cinemoire/build/winres.ps1). A real -uninstall run and any push wait for the owner's go.

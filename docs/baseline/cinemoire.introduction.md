@@ -58,4 +58,4 @@ A single Windows executable that runs in the tray, idles light (target measured 
 - Refresh tokens are stored in Windows Credential Manager, never in plain files or logs.
 - Public project material (repo, docs, README, brand, commits) names no other product as a source of the idea.
 - Every screen with a visual interaction (setup wizard, queue window, tray menu) needs a sketch the owner approves before any code for it (CNM-D6).
-- Brand, README and landing page are the orchestrator's work, not part of this pack's initial scope.
+- Brand, README and landing page come later, not part of this pack's initial scope.

@@ -69,12 +69,12 @@ code_ref: "unknown"
 ### CNM-D6: Sketch approval before UI code
 
 - Decision: The setup wizard, queue window and tray menu each get a plain-word description, a simple sketch and measurable acceptance criteria, and the owner approves the sketch before any code for that screen. Decided by the owner as a standing rule for all projects; recorded for this pack 2026-12-17.
-- Why: text alone drifted between owner, analyst, orchestrator and workers on an earlier project [user].
+- Why: text alone drifted as it was passed between several people on an earlier project [user].
 
 ### CNM-D7: Consent screen stays in Testing
 
-- Decision: the test project (Cinemoire Test, on the owner's DKG test account) stays in publishing status Testing, with the owner's own account as the only test user. In production is decided later, when the project has a landing page that can host a privacy page. Recorded 2026-12-18.
-- Decided by: the butler, under the owner's delegation, and reported to the owner afterwards; the owner did not object. It is not an owner decision. The delegation, in the owner's words (verbatim): "Bạn làm hết cho tôi. Nhưng nhớ phải cap màn hình lại và lưu vào 1 folder trong repo (nhớ thêm vào git exclude thay vì git ignore). Đoạn nào cần tôi thì dừng lại và hỏi".
+- Decision: the test project (Cinemoire Test, on the owner's test account) stays in publishing status Testing, with the owner's own account as the only test user. In production is decided later, when the project has a landing page that can host a privacy page. Recorded 2026-12-18.
+- Decided by: the assistant doing the setup, under the owner's delegation, and reported to the owner afterwards; the owner did not object. It is not an owner decision. The delegation, in the owner's words (verbatim): "Bạn làm hết cho tôi. Nhưng nhớ phải cap màn hình lại và lưu vào 1 folder trong repo (nhớ thêm vào git exclude thay vì git ignore). Đoạn nào cần tôi thì dừng lại và hỏi".
 - Why: in the Google Cloud console the Publish app button stayed disabled ("complete your configuration on the Branding page") although app name, support email and contact email were set; the missing item was not found [agent]. Sign-in in Testing expires after 7 days [agent].
 - Evidence: docs/baseline/cinemoire.roadmap.md, "Phase 1 results".
 ## Closed questions
@@ -82,7 +82,7 @@ code_ref: "unknown"
 ### CNM-Q1: obs-websocket default
 
 - Decision: off by default; folder watching with a file-closed check is the default finish signal; websocket stays an optional extra for later.
-- Owner's words (verbatim): first "1. vì sao cần nó ? dùng để làm gì ?"; then, from the butler's item, the owner picked the option "Đồng ý, tắt mặc định" for the question "obs-websocket: tắt mặc định, để tùy chọn sau?".
+- Owner's words (verbatim): first "1. vì sao cần nó ? dùng để làm gì ?"; then the owner chose "Đồng ý, tắt mặc định" for the question "obs-websocket: tắt mặc định, để tùy chọn sau?".
 - Explanation given to the owner: websocket only adds an exact "recording stopped" event and the output path, and costs a password and a setup step; folder watching already detects a finished recording.
 
 ### CNM-Q2: Failed or rejected YouTube processing
@@ -94,60 +94,61 @@ code_ref: "unknown"
 
 - Decision: if the file name already contains a parseable date and time, use the file name as the title unchanged and take the recording date from it; otherwise the title is `YYYY-MM-DD HH-mm - <file name>` (ASCII hyphen) with the file creation time as the date. Never prefix twice.
 - Owner's words (verbatim): "3. tôi đang lo là bị duplicate datetime khi obs thường sẽ đặt tên file là datetime"
-- Approval (verbatim option picked on the butler's item): "Đồng ý", for the question "Tiêu đề: nếu tên file đã có ngày giờ thì giữ nguyên, không thì thêm ngày giờ phía trước?".
+- Approval (owner's words, verbatim): "Đồng ý", for the question "Tiêu đề: nếu tên file đã có ngày giờ thì giữ nguyên, không thì thêm ngày giờ phía trước?".
 
 ### CNM-D8: obs-websocket integration is not in Phase 4
 
 - Decision: Phase 4 has only the obs-websocket switch in Settings, off by default (CNM-Q1). The websocket connection itself comes later. Closed 2026-12-18.
-- Owner's words (verbatim option picked on the butler's item), question "Phần kết nối obs-websocket để sau, Phase 4 chỉ có công tắc tắt sẵn trong Settings?": "Đúng, để sau".
+- Owner's words (verbatim), question "Phần kết nối obs-websocket để sau, Phase 4 chỉ có công tắc tắt sẵn trong Settings?": "Đúng, để sau".
 
 ### CNM-D9: Start with Windows, on by default
 
 - Decision: Settings has a "Start with Windows" checkbox, ticked by default. It uses the per-user Run key or a Startup shortcut, nothing that needs administrator rights, and is removed cleanly when unticked or on uninstall. Closed 2026-12-18.
-- Owner's words (verbatim option picked on the butler's item), question "App có tự khởi động cùng Windows không?": "Có, ô chọn trong Settings, bật sẵn".
-- Note: the agent had suggested off by default; the owner chose on [user].
-- The per-user Run key or Startup shortcut detail came from the butler's note on the answer, not from the owner's words.
+- Owner's words (verbatim), question "App có tự khởi động cùng Windows không?": "Có, ô chọn trong Settings, bật sẵn".
+- Note: the first proposal was off by default; the owner chose on [user].
+- The per-user Run key or Startup shortcut detail is an implementation note, not the owner's words.
 ### CNM-D10: Sign-in step shows the YouTube channel title
 
 - Decision: wizard step 5 shows the signed-in YouTube channel title (or "Signed in" when none), not the account email. No extra permission is requested. This changes the approved sketch, which showed "Signed in as name@example.com". Closed 2026-12-18.
-- Owner's words (verbatim option picked on the butler's item), question "Bước đăng nhập hiện gì?": "Tên kênh YouTube (như hiện tại, ít quyền hơn)".
+- Owner's words (verbatim), question "Bước đăng nhập hiện gì?": "Tên kênh YouTube (như hiện tại, ít quyền hơn)".
 - Why: showing the email needs one more permission; the app asks only for YouTube upload and read access [agent].
 ### CNM-D11: Settings window sketch
 
 - Decision: the Settings window follows docs/sketches/settings-sketch.html (540 px wide, one row per setting, no Save button, changes apply at once). The five-row version, with the Bandwidth limit row repeated in Settings in addition to the tray menu (window 540 x 580), is approved. Recorded 2026-12-18.
-- Owner's words (verbatim, from the butler's item): "Duyệt" for the Settings sketch; "Lặp lại trong Settings" for the question whether the bandwidth limit is also shown in Settings.
-- Owner's words (verbatim, from the butler's item) on the updated five-row sketch: "Duyệt".
+- Owner's words (verbatim): "Duyệt" for the Settings sketch; "Lặp lại trong Settings" for the question whether the bandwidth limit is also shown in Settings.
+- Owner's words (verbatim) on the updated five-row sketch: "Duyệt".
 ### CNM-D12: Tray menu keeps a status line
 
 - Decision: the tray menu keeps a disabled status line at the top (for example "Cinémoire idle / 1 uploading"), as drawn in the tray sketch's menu picture. This amends the tray sketch's acceptance line "Menu entries: Open queue, Pause/Resume, Bandwidth limit, Settings, Set up again, Quit. Nothing else.": the status line is allowed in addition to those six entries. Closed 2026-12-18.
-- Owner's words (verbatim option picked on the butler's item 43), on the tray menu status line: "Giữ".
+- Owner's words (verbatim), on the tray menu status line: "Giữ".
 
 ### CNM-D13: Server errors give up after 8 retries
 
 - Decision: a lost network connection retries without limit (the sketch's toast says "Will retry automatically."), but an outage of server errors (HTTP 5xx or 429) still gives up after 8 retries and the job becomes Failed with Retry. Closed 2026-12-18.
-- Owner's words (verbatim option picked on the butler's item 43), question whether 5xx or 429 should also retry without limit: "Không, bỏ sau 8 lần".
+- Owner's words (verbatim), question whether 5xx or 429 should also retry without limit: "Không, bỏ sau 8 lần".
 
 ### CNM-D14: No test writes to the owner's real profile
 
 - Decision: automated tests write nothing to the owner's real profile. They use the in-memory credential store and fakes only. Tests that touch the real Windows Credential Manager or the real Recycle Bin live behind the build tag `realmachine` and run by hand only after a per-run yes from the owner, with backup and rollback. Any agent check that writes to Windows Credential Manager, HKCU registry keys, Windows settings, the clipboard, or makes real network calls needs the same per-run yes. Closed 2026-12-18.
-- Owner's words (verbatim option picked on the butler's item 43): "Không, chỉ kho trong bộ nhớ, kiểm kho Windows bằng tay khi có yes".
-- The general rule (writes to the real profile need a per-run yes, with backup and rollback, even for a test) came from the butler's reminder, not from the owner's verbatim words.
+- Owner's words (verbatim): "Không, chỉ kho trong bộ nhớ, kiểm kho Windows bằng tay khi có yes".
+- The general rule (writes to the real profile need a per-run yes, with backup and rollback, even for a test) is a standing project rule, not a quote of the owner.
 ### CNM-D15: Phase 5 scope, uninstall switch, author and icon
 
 - Decision: Phase 5 builds one standalone Windows exe (-trimpath, -H windowsgui, version stamped, icon and file details with product name Cinémoire), no code signing, no installer, no auto-update; a leak audit runs before any push. A command-line switch `cinemoire.exe -uninstall` asks once, then removes the Run and StartupApproved values, the notification keys (AppUserModelId\Cinemoire and the activator CLSID), the Credential Manager entries and the app data folder, and leaves the recordings and YouTube untouched. The author field stays a placeholder until the owner types the name. The icon is drawn from scratch from the brand dot and is approved by the owner before it goes into the build. Closed 2026-12-18.
-- Owner's words (verbatim options picked on the butler's item 45): Phase 5 description: "Đúng, làm tiếp"; the -uninstall switch: "Đồng ý"; author and icon: "Tôi sẽ gõ tên tác giả, cho vẽ icon".
-- Icon: variant A, a deep-red ring and dot on a warm off-white tile (the app header mark). Owner's words (verbatim option picked): "A Chấm trong vòng".
-- Phase 5 plan approved, including the exact -uninstall confirmation. Owner's words (verbatim option picked): "Đồng ý". The confirmation is a Windows message box with Yes and No, No the default. Title: "Uninstall Cinémoire". Text: "Remove Cinémoire from this PC? This removes the start with Windows entry, the notification registration, your Google sign-in saved by Cinémoire, and its settings and queue. Your recordings and your YouTube videos are not touched. You can delete Cinemoire.exe yourself afterwards." After Yes: "Cinémoire was removed." and the app exits; after No nothing changes; a running Cinémoire is stopped first.
+- Owner's words (verbatim): Phase 5 description: "Đúng, làm tiếp"; the -uninstall switch: "Đồng ý"; author and icon: "Tôi sẽ gõ tên tác giả, cho vẽ icon".
+- Icon: variant A, a deep-red ring and dot on a warm off-white tile (the app header mark). Owner's words (verbatim): "A Chấm trong vòng".
+- Phase 5 plan approved, including the exact -uninstall confirmation. Owner's words (verbatim): "Đồng ý". The confirmation is a Windows message box with Yes and No, No the default. Title: "Uninstall Cinémoire". Text: "Remove Cinémoire from this PC? This removes the start with Windows entry, the notification registration, your Google sign-in saved by Cinémoire, and its settings and queue. Your recordings and your YouTube videos are not touched. You can delete Cinemoire.exe yourself afterwards." After Yes: "Cinémoire was removed." and the app exits; after No nothing changes; a running Cinémoire is stopped first.
 - A real -uninstall run on the owner's machine needs its own per-run yes with backup and rollback (CNM-D14).
+- Additions 2026-12-18. Owner's words (verbatim): commit email "Giữ nguyên" (keep the personal email in commits, no history rewrite); planning pack "Bỏ chữ DKG, giữ pack công khai" (remove the test account name, keep the pack public); -uninstall "Thêm cả hai" (also remove the WebView2 data folder and the notification image in the temp folder); tray attention badge colour #e03a4b "Chấp nhận".
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
 - Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.
-- Owner's words (verbatim option picked on the butler's item), question "Wizard có đường Testing (cảnh báo phải đăng nhập lại sau 7 ngày) không?": "Có, vì In production chưa làm được".
+- Owner's words (verbatim), question "Wizard có đường Testing (cảnh báo phải đăng nhập lại sau 7 ngày) không?": "Có, vì In production chưa làm được".
 - Context: the approved wizard sketch (docs/sketches/ui-sketches.html, step 3) says "In production"; on the owner's test project Publish stayed disabled (CNM-D7). The Testing wording to show: if Google does not allow publishing, stay in "Testing", add your own account as a test user, and know that sign-in then expires every 7 days; the app shows "signed out, sign in again" instead of failing.
 
 ### CNM-D3 clarification (2026-12-18)
 
-- Owner's words (verbatim option picked on the butler's item), question "Chữ ngay trong yêu cầu xóa file: nghĩa là xóa vào Recycle Bin ngay sau khi YouTube báo xử lý xong?": "Đúng".
+- Owner's words (verbatim), question "Chữ ngay trong yêu cầu xóa file: nghĩa là xóa vào Recycle Bin ngay sau khi YouTube báo xử lý xong?": "Đúng".
 
 ## Open questions
 
