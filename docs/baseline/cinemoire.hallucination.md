@@ -25,6 +25,7 @@ code_ref: "unknown"
 | CNM-D7 | Consent screen stays in Testing | closed | CNM-D2 |
 | CNM-D8 | obs-websocket integration is not in Phase 4 | closed | CNM-Q1 |
 | CNM-D9 | Start with Windows, on by default | closed | CNM-D1 |
+| CNM-D10 | Sign-in step shows the YouTube channel title | closed | CNM-D6 |
 | CNM-Q4 | Wizard step 3 wording for the Testing path | closed | CNM-D7, CNM-D6 |
 
 ## Closed decisions
@@ -101,6 +102,11 @@ code_ref: "unknown"
 - Owner's words (verbatim option picked on the butler's item), question "App có tự khởi động cùng Windows không?": "Có, ô chọn trong Settings, bật sẵn".
 - Note: the agent had suggested off by default; the owner chose on [user].
 - The per-user Run key or Startup shortcut detail came from the butler's note on the answer, not from the owner's words.
+### CNM-D10: Sign-in step shows the YouTube channel title
+
+- Decision: wizard step 5 shows the signed-in YouTube channel title (or "Signed in" when none), not the account email. No extra permission is requested. This changes the approved sketch, which showed "Signed in as name@example.com". Closed 2026-12-18.
+- Owner's words (verbatim option picked on the butler's item), question "Bước đăng nhập hiện gì?": "Tên kênh YouTube (như hiện tại, ít quyền hơn)".
+- Why: showing the email needs one more permission; the app asks only for YouTube upload and read access [agent].
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
 - Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.
