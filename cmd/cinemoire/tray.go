@@ -14,11 +14,11 @@ import (
 // trayActions are what the menu entries do. Each one is called from the UI
 // thread and hands slow work to another goroutine itself.
 type trayActions struct {
-	openQueue  func()
-	openLimit  func()
-	openConfig func() // placeholder for Settings, see newTray
-	setUpAgain func()
-	quit       func()
+	openQueue    func()
+	openLimit    func()
+	openSettings func()
+	setUpAgain   func()
+	quit         func()
 }
 
 // tray owns the tray icon and its menu. The text, the check marks and the
@@ -118,9 +118,7 @@ func (t *tray) click(id string, check bool) {
 			_ = t.core.SetLimit(bps)
 		}
 	case id == shell.IDSettings:
-		// Settings has no approved sketch yet (CNM-D6). Until it has, this
-		// entry only opens the folder that holds settings.json.
-		t.act.openConfig()
+		t.act.openSettings()
 	case id == shell.IDSetUp:
 		t.act.setUpAgain()
 	case id == shell.IDQuit:

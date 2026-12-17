@@ -102,6 +102,12 @@ type Engine struct {
 	noticeSubs  map[int]chan Notice
 	nextID      int
 	nextNoticeI int
+
+	// Set while Run is active, under mu: the watcher of the recording folder.
+	running   bool
+	runCtx    context.Context
+	runWG     *sync.WaitGroup
+	watchStop context.CancelFunc
 }
 
 // New loads the queue and returns an Engine. Jobs left uploading by an earlier
@@ -369,26 +375,81 @@ func (e *Engine) Run(ctx context.Context) error {
 		e.cfg.Fetcher = y
 	}
 	var wg sync.WaitGroup
+	e.mu.Lock()
+	e.runCtx, e.runWG, e.running = ctx, &wg, true
+	var werr error
 	if e.cfg.Dir != "" {
-		wc := e.cfg.Watch
-		wc.Dir = e.cfg.Dir
-		files, err := watch.Watch(ctx, wc)
-		if err != nil {
-			return err
-		}
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for p := range files {
-				_, _, _ = e.Add(p) // a queue write error drops this file until the next run
-			}
-		}()
+		werr = e.startWatchLocked(e.cfg.Dir)
+	}
+	if werr != nil {
+		e.running = false
+	}
+	e.mu.Unlock()
+	if werr != nil {
+		return werr
 	}
 	e.work(ctx)
+	e.mu.Lock()
+	e.running = false
+	if e.watchStop != nil {
+		e.watchStop()
+		e.watchStop = nil
+	}
+	e.mu.Unlock()
 	wg.Wait()
 	return nil
 }
 
+// startWatchLocked starts watching dir and stops the watcher it replaces. The
+// old watcher keeps running when dir cannot be watched. Caller holds e.mu and
+// Run is active.
+func (e *Engine) startWatchLocked(dir string) error {
+	wc := e.cfg.Watch
+	wc.Dir = dir
+	wctx, cancel := context.WithCancel(e.runCtx)
+	files, err := watch.Watch(wctx, wc)
+	if err != nil {
+		cancel()
+		return err
+	}
+	if e.watchStop != nil {
+		e.watchStop()
+	}
+	e.watchStop = cancel
+	e.cfg.Dir = dir
+	wg := e.runWG
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for p := range files {
+			_, _, _ = e.Add(p) // a queue write error drops this file until the next run
+		}
+	}()
+	return nil
+}
+
+// SetFolder changes the recording folder. While Run is active the watcher
+// restarts on the new folder at once; the queue is kept as it is. A folder
+// that does not exist is refused and the old one stays in use.
+func (e *Engine) SetFolder(dir string) error {
+	if dir == "" {
+		return errors.New("engine: folder is empty")
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if !e.running {
+		fi, err := os.Stat(dir)
+		if err != nil {
+			return err
+		}
+		if !fi.IsDir() {
+			return fmt.Errorf("engine: %s is not a folder", dir)
+		}
+		e.cfg.Dir = dir
+		return nil
+	}
+	return e.startWatchLocked(dir)
+}
 func (e *Engine) client() *http.Client {
 	if e.cfg.Client != nil {
 		return e.cfg.Client

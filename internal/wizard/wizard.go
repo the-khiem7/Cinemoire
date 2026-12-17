@@ -96,6 +96,10 @@ type Service struct {
 	signing  bool
 	cancel   context.CancelFunc
 	message  string
+	// pending is a new client pasted while another one is signed in. It is
+	// kept here, not in the store, until a sign in with it succeeds, so the
+	// old sign-in keeps working until then.
+	pending *auth.Client
 }
 
 // New loads the saved settings and the auth store state.
@@ -231,10 +235,16 @@ func (s *Service) Back() State {
 }
 
 // Restart goes back to the first step, keeping the stored client and token.
-// The tray uses it for "Set up Google again".
+// The tray and Settings use it for "Set up again". The settings are read
+// again first, since Settings may have changed the folder since.
 func (s *Service) Restart() State {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if set, err := LoadSettings(s.opt.SettingsPath); err == nil {
+		s.set = set
+	}
+	s.clientOK, s.signedIn = storeState(s.opt.Store)
+	s.pending = nil
 	s.set.Step = 0
 	_ = s.save()
 	return s.state()
@@ -323,8 +333,17 @@ func (s *Service) ParseClientJSON(text string) Check {
 		return Check{Message: "Wait for the sign in to finish, or cancel it."}
 	}
 	if old, err := s.opt.Store.LoadClient(); err == nil && old.ID != c.ID {
-		// A different client makes the old token useless.
-		_ = s.opt.Store.Delete()
+		if _, terr := s.opt.Store.LoadToken(); terr == nil {
+			// A different client needs a new sign in. The stored client and
+			// token stay in use until that sign in succeeds.
+			s.pending = &c
+			s.clientOK = true
+			s.signedIn, s.account = false, ""
+			return Check{OK: true, Message: "Valid Desktop app client."}
+		}
+	}
+	s.pending = nil
+	if old, err := s.opt.Store.LoadClient(); err == nil && old.ID != c.ID {
 		s.signedIn, s.account = false, ""
 	}
 	if err := s.opt.Store.SaveClient(c); err != nil {
@@ -352,6 +371,9 @@ func (s *Service) SignIn() Check {
 		return Check{Message: "Sign in is already running."}
 	}
 	client, err := s.opt.Store.LoadClient()
+	if s.pending != nil {
+		client, err = *s.pending, nil
+	}
 	if err != nil {
 		s.mu.Unlock()
 		return Check{Message: "Add your client file first (step 4)."}
@@ -376,7 +398,7 @@ func (s *Service) runSignIn(ctx context.Context, cancel context.CancelFunc, clie
 
 	var account string
 	if err == nil {
-		if serr := s.opt.Store.SaveToken(tok); serr != nil {
+		if serr := s.storeSignIn(client, tok); serr != nil {
 			err = serr
 		} else if s.opt.Identify != nil {
 			ictx, icancel := context.WithTimeout(ctx, 10*time.Second)
@@ -394,9 +416,37 @@ func (s *Service) runSignIn(ctx context.Context, cancel context.CancelFunc, clie
 		return
 	}
 	s.signedIn, s.account, s.message = true, account, ""
+	if s.pending != nil && s.pending.ID == client.ID {
+		s.pending = nil
+	}
+	// The channel title is shown in Settings; a failed write only hides it.
+	_ = SaveChannel(s.opt.SettingsPath, account)
 	if s.opt.OnSignedIn != nil {
 		go s.opt.OnSignedIn() // not under s.mu: the callback may call back into the service
 	}
+}
+
+// storeSignIn stores the token of a finished sign in, and the client it was
+// made with when that one is new. On a failed write the old pair is put back.
+func (s *Service) storeSignIn(c auth.Client, tok *oauth2.Token) error {
+	old, oerr := s.opt.Store.LoadClient()
+	if oerr == nil && old.ID == c.ID {
+		return s.opt.Store.SaveToken(tok)
+	}
+	oldTok, terr := s.opt.Store.LoadToken()
+	if err := s.opt.Store.SaveClient(c); err != nil {
+		return err
+	}
+	if err := s.opt.Store.SaveToken(tok); err != nil {
+		if oerr == nil {
+			_ = s.opt.Store.SaveClient(old)
+			if terr == nil {
+				_ = s.opt.Store.SaveToken(oldTok)
+			}
+		}
+		return err
+	}
+	return nil
 }
 
 // signInMessage turns a sign-in failure into a short sentence. The error text

@@ -40,3 +40,10 @@ func checkFolder(p string) Check {
 	}
 	return Check{OK: true, Message: "Folder found."}
 }
+
+// CheckFolder cleans a typed or picked path and validates it as a recording
+// folder. It returns the cleaned path with the result.
+func CheckFolder(p string) (string, Check) {
+	p = cleanPath(p)
+	return p, checkFolder(p)
+}

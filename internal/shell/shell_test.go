@@ -32,6 +32,8 @@ type fakeEngine struct {
 	evs      chan engine.Event
 	notes    chan engine.Notice
 	ran      chan struct{}
+	folder   string
+	folderEr error
 	stopped  chan struct{}
 }
 
@@ -71,7 +73,16 @@ func (f *fakeEngine) Remove(id string) error {
 	return nil
 }
 func (f *fakeEngine) SetBandwidthLimit(n int64) { f.mu.Lock(); f.limit = n; f.mu.Unlock() }
-func (f *fakeEngine) SignedIn()                 { f.mu.Lock(); f.signedIn++; f.mu.Unlock() }
+func (f *fakeEngine) SetFolder(dir string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.folderEr != nil {
+		return f.folderEr
+	}
+	f.folder = dir
+	return nil
+}
+func (f *fakeEngine) SignedIn() { f.mu.Lock(); f.signedIn++; f.mu.Unlock() }
 func (f *fakeEngine) Subscribe() (<-chan engine.Event, func()) {
 	var once sync.Once
 	return f.evs, func() { once.Do(func() { close(f.evs) }) }

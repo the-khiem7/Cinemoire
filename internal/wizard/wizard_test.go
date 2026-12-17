@@ -287,25 +287,98 @@ func TestBadClientDoesNotReplaceStoredOne(t *testing.T) {
 	}
 }
 
-func TestNewClientDropsOldToken(t *testing.T) {
+func TestNewClientKeepsOldSignInUntilNewOneSucceeds(t *testing.T) {
 	r := newRig(t)
 	r.svc.ParseClientJSON(clientJSON("installed", "https://oauth2.googleapis.com/token"))
 	r.store.SaveToken(tokenWithRefresh())
 	r.svc.mu.Lock()
 	r.svc.signedIn = true
 	r.svc.mu.Unlock()
+
+	// A different client, then a sign in Google rejects: the old pair stays.
+	bad := r.fakeGoogle(t, 401)
+	other := strings.Replace(clientJSON("installed", bad.URL+"/token"), "id-1", "id-2", 1)
+	if c := r.svc.ParseClientJSON(other); !c.OK {
+		t.Fatal(c.Message)
+	}
+	if r.svc.State().SignedIn {
+		t.Fatal("the wizard counts the old sign-in for a new client")
+	}
+	if c, _ := r.store.LoadClient(); c.ID != "id-1.apps.example" {
+		t.Fatalf("stored client replaced before the sign in: %q", c.ID)
+	}
+	if tok, err := r.store.LoadToken(); err != nil || tok.RefreshToken != "ref-0" {
+		t.Fatal("old token dropped before the sign in")
+	}
+	r.svc.SignIn()
+	waitFor(t, "failed sign in", func() bool { return !r.svc.State().Signing })
+	if c, _ := r.store.LoadClient(); c.ID != "id-1.apps.example" {
+		t.Fatalf("a failed sign in replaced the client: %q", c.ID)
+	}
+	if tok, err := r.store.LoadToken(); err != nil || tok.RefreshToken != "ref-0" {
+		t.Fatal("a failed sign in dropped the old token")
+	}
+
+	// The same client against a Google that accepts: now both are replaced.
+	good := r.fakeGoogle(t, 200)
+	other = strings.Replace(clientJSON("installed", good.URL+"/token"), "id-1", "id-2", 1)
+	if c := r.svc.ParseClientJSON(other); !c.OK {
+		t.Fatal(c.Message)
+	}
+	r.svc.SignIn()
+	waitFor(t, "sign in", func() bool { return !r.svc.State().Signing })
+	if !r.svc.State().SignedIn {
+		t.Fatalf("%+v", r.svc.State())
+	}
+	if c, _ := r.store.LoadClient(); c.ID != "id-2.apps.example" {
+		t.Fatalf("client after the sign in: %q", c.ID)
+	}
+	if tok, err := r.store.LoadToken(); err != nil || tok.RefreshToken != "ref-1" {
+		t.Fatal("new token not stored")
+	}
+}
+
+func TestNewClientWithoutTokenReplacesAtOnce(t *testing.T) {
+	r := newRig(t)
+	r.svc.ParseClientJSON(clientJSON("installed", "https://oauth2.googleapis.com/token"))
 	other := strings.Replace(clientJSON("installed", "https://oauth2.googleapis.com/token"), "id-1", "id-2", 1)
 	if c := r.svc.ParseClientJSON(other); !c.OK {
 		t.Fatal(c.Message)
 	}
-	if _, err := r.store.LoadToken(); err == nil {
-		t.Fatal("token of the old client kept")
-	}
-	if r.svc.State().SignedIn {
-		t.Fatal("still signed in with a new client")
+	if c, _ := r.store.LoadClient(); c.ID != "id-2.apps.example" {
+		t.Fatalf("client = %q", c.ID)
 	}
 }
 
+func TestRestartReadsTheFolderAgain(t *testing.T) {
+	r := newRig(t)
+	first, second := t.TempDir(), t.TempDir()
+	if c := r.svc.SetFolder(first); !c.OK {
+		t.Fatal(c.Message)
+	}
+	// Settings changes the folder while the wizard service lives on.
+	if err := SaveFolder(r.settings, second); err != nil {
+		t.Fatal(err)
+	}
+	if st := r.svc.Restart(); st.Folder != second {
+		t.Fatalf("folder after restart = %q, want the one Settings saved", st.Folder)
+	}
+	if set, _ := LoadSettings(r.settings); set.Folder != second {
+		t.Fatalf("restart wrote back the old folder: %q", set.Folder)
+	}
+}
+
+func TestSignInSavesChannelTitle(t *testing.T) {
+	r := newRig(t)
+	srv := r.fakeGoogle(t, 200)
+	r.svc.opt.Identify = func(context.Context) string { return "My channel" }
+	r.svc.ParseClientJSON(clientJSON("installed", srv.URL+"/token"))
+	r.svc.SignIn()
+	waitFor(t, "sign in", func() bool { return !r.svc.State().Signing })
+	if got := LoadChannel(r.settings); got != "My channel" {
+		t.Fatalf("channel = %q", got)
+	}
+}
 func TestSignInStoresTokenNotInState(t *testing.T) {
 	r := newRig(t)
 	srv := r.fakeGoogle(t, 200)

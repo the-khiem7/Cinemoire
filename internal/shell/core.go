@@ -26,6 +26,7 @@ type Engine interface {
 	Retry(id string) error
 	Remove(id string) error
 	SetBandwidthLimit(bytesPerSecond int64)
+	SetFolder(dir string) error
 	SignedIn()
 	Subscribe() (<-chan engine.Event, func())
 	SubscribeNotices() (<-chan engine.Notice, func())
@@ -236,6 +237,31 @@ func (c *Core) SetLimit(bytesPerSecond int64) error {
 	}
 	c.kick()
 	return wizard.SaveBandwidthLimit(c.opt.SettingsPath, bytesPerSecond)
+}
+
+// Folder returns the recording folder saved in settings.json.
+func (c *Core) Folder() string {
+	set, _ := wizard.LoadSettings(c.opt.SettingsPath)
+	return set.Folder
+}
+
+// SetFolder checks a recording folder, moves the running engine's watcher to
+// it and saves it. The queue is kept. A folder that does not exist is refused
+// with one line of text and nothing changes.
+func (c *Core) SetFolder(path string) Result {
+	path, chk := wizard.CheckFolder(path)
+	if !chk.OK {
+		return Result{Message: chk.Message}
+	}
+	if e := c.engine(); e != nil {
+		if err := e.SetFolder(path); err != nil {
+			return Result{Message: "Cinemoire cannot watch this folder."}
+		}
+	}
+	if err := wizard.SaveFolder(c.opt.SettingsPath, path); err != nil {
+		return Result{Message: "Could not save the folder."}
+	}
+	return Result{OK: true}
 }
 
 // SetLimitText is SetLimit for what the user typed in the Custom prompt.

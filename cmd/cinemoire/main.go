@@ -5,6 +5,8 @@
 // Build without a console window:
 //
 //	go build -trimpath -ldflags "-s -w -H windowsgui" -o cinemoire.exe ./cmd/cinemoire
+//
+// The version shown in Settings is set with -ldflags "-X main.version=0.2".
 package main
 
 import (
@@ -27,8 +29,12 @@ import (
 	"cinemoire/internal/auth"
 	"cinemoire/internal/engine"
 	"cinemoire/internal/shell"
+	"cinemoire/internal/startup"
 	"cinemoire/internal/wizard"
 )
+
+// version is shown in the Settings footer; a release build sets it.
+var version = "0.1"
 
 //go:embed ui
 var uiFiles embed.FS
@@ -38,6 +44,7 @@ const (
 	wizardWidth, wizardHeight = 540, 700
 	queueWidth, queueHeight   = 720, 460
 	limitWidth, limitHeight   = 360, 214
+	setWidth, setHeight       = 540, 580
 )
 
 // slot keeps one window that is created when needed and destroyed on close,
@@ -107,7 +114,12 @@ func main() {
 		wizSlot  = &slot{}
 		qSlot    = &slot{}
 		limSlot  = &slot{}
+		setSlot  = &slot{}
 	)
+	runEntry, err := startup.ForExe()
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	core, err = shell.New(shell.Options{
 		SettingsPath: settingsPath,
@@ -166,11 +178,18 @@ func main() {
 			}
 			return p, err
 		},
-		Identify:   wizard.YouTubeChannel(store),
-		OnSignedIn: core.SignedIn,
+		Identify: wizard.YouTubeChannel(store),
+		// A new sign-in may come with a new client: the engine restarts so
+		// it uses the new pair. An upload in flight resumes where it stopped.
+		OnSignedIn: func() {
+			if core.Running() {
+				go startEngine()
+			}
+		},
 		OnFinish: func() {
 			// The engine starts (or restarts with the new folder) once the wizard is done.
 			go startEngine()
+			go func() { _ = shell.ApplyStartup(settingsPath, runEntry) }()
 			// Let the answer reach the page before the window goes away.
 			go func() {
 				time.Sleep(1200 * time.Millisecond)
@@ -211,12 +230,51 @@ func main() {
 			})
 		})
 	}
+	openSettings := func() {
+		setSlot.show(func() *application.WebviewWindow {
+			return newWindow(application.WebviewWindowOptions{
+				Title: shell.AppName + " - Settings", Width: setWidth, Height: setHeight, URL: "/settings.html",
+			})
+		})
+	}
 	openLimit := func() {
 		limSlot.show(func() *application.WebviewWindow {
 			return newWindow(application.WebviewWindowOptions{
 				Title: "Bandwidth limit", Width: limitWidth, Height: limitHeight, URL: "/limit.html",
 			})
 		})
+	}
+
+	setUpAgain := func() {
+		svc.Restart()
+		application.InvokeAsync(openWizard)
+	}
+	settingsAPI, err := shell.NewSettingsAPI(core, shell.SettingsOptions{
+		SettingsPath: settingsPath,
+		Startup:      runEntry,
+		PickFolder: func() (string, error) {
+			p, err := app.Dialog.OpenFile().
+				SetTitle("Recording folder").
+				CanChooseFiles(false).
+				CanChooseDirectories(true).
+				CanCreateDirectories(true).
+				PromptForSingleSelection()
+			if err != nil && p == "" {
+				return "", nil // the dialog was cancelled
+			}
+			return p, err
+		},
+		SignedIn: func() bool {
+			t, err := store.LoadToken()
+			return err == nil && t.RefreshToken != ""
+		},
+		Identify:   wizard.YouTubeChannel(store),
+		SetUpAgain: setUpAgain,
+		OpenLimit:  func() { application.InvokeAsync(openLimit) },
+		Version:    version,
+	})
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	app = application.New(application.Options{
@@ -226,6 +284,7 @@ func main() {
 			application.NewService(svc),
 			application.NewService(shell.NewQueueAPI(core)),
 			application.NewService(shell.NewLimitAPI(core)),
+			application.NewService(settingsAPI),
 			application.NewService(notifier),
 		},
 		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
@@ -248,19 +307,29 @@ func main() {
 	})
 
 	t := newTray(app, core, trayActions{
-		openQueue:  func() { application.InvokeAsync(openQueue) },
-		openLimit:  func() { application.InvokeAsync(openLimit) },
-		openConfig: func() { _ = app.Browser.OpenFile(dataDir) },
-		setUpAgain: func() {
-			svc.Restart()
-			application.InvokeAsync(openWizard)
-		},
-		quit: func() { confirmQuit(app, core) },
+		openQueue:    func() { application.InvokeAsync(openQueue) },
+		openLimit:    func() { application.InvokeAsync(openLimit) },
+		openSettings: func() { application.InvokeAsync(openSettings) },
+		setUpAgain:   setUpAgain,
+		quit:         func() { confirmQuit(app, core) },
 	})
+	var (
+		shownMu    sync.Mutex
+		shownLimit = core.Limit()
+	)
 	core.OnChange(func() {
 		t.refresh()
 		if qSlot.isOpen() {
 			app.Event.Emit("queue:snapshot", core.Snapshot())
+		}
+		// A limit set in the tray or the Custom prompt shows in Settings at once.
+		shownMu.Lock()
+		l := core.Limit()
+		changed := l != shownLimit
+		shownLimit = l
+		shownMu.Unlock()
+		if changed && setSlot.isOpen() {
+			app.Event.Emit("settings:changed", settingsAPI.State())
 		}
 	})
 
@@ -269,6 +338,7 @@ func main() {
 		// The notification service is ready now; the engine may start.
 		if !setup {
 			go startEngine()
+			go func() { _ = shell.ApplyStartup(settingsPath, runEntry) }()
 		}
 		t.refresh()
 	})

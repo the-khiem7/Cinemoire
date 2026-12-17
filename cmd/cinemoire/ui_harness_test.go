@@ -80,6 +80,7 @@ func (s *stubEngine) Retry(string) error      { return nil }
 func (s *stubEngine) Remove(string) error     { return nil }
 func (s *stubEngine) SetBandwidthLimit(int64) {}
 func (s *stubEngine) SignedIn()               {}
+func (s *stubEngine) SetFolder(string) error  { return nil }
 func (s *stubEngine) Subscribe() (<-chan engine.Event, func()) {
 	return s.evs, func() { s.once.Do(func() { close(s.evs) }) }
 }

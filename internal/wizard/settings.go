@@ -31,6 +31,13 @@ const (
 	// keyBandwidth is owned by the tray, not by Settings: the wizard keeps no
 	// copy of it, so saving the wizard keys never overwrites a newer limit.
 	keyBandwidth = "bandwidth_limit"
+	// The Settings window owns these. A missing start_with_windows means a
+	// new install, where starting with Windows is on (CNM-D9).
+	keyStartup = "start_with_windows"
+	keyOBS     = "obs_websocket"
+	// keyChannel is the YouTube channel title shown in Settings. It is a
+	// public name, never an email or a secret.
+	keyChannel = "channel_title"
 )
 
 // fileMu serializes read-modify-write cycles on the settings file inside one process.
@@ -161,4 +168,79 @@ func writeRaw(path string, m map[string]json.RawMessage) error {
 		return err
 	}
 	return nil
+}
+
+// update changes the keys set by f and leaves every other key as it is.
+func update(path string, f func(m map[string]json.RawMessage)) error {
+	fileMu.Lock()
+	defer fileMu.Unlock()
+	m, err := readRaw(path)
+	if err != nil {
+		m = map[string]json.RawMessage{}
+	}
+	f(m)
+	return writeRaw(path, m)
+}
+
+func setKey(path, key string, v any) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	return update(path, func(m map[string]json.RawMessage) { m[key] = b })
+}
+
+// loadKey reads one key into v and reports whether it was stored and readable.
+func loadKey(path, key string, v any) bool {
+	fileMu.Lock()
+	defer fileMu.Unlock()
+	m, err := readRaw(path)
+	if err != nil {
+		return false
+	}
+	raw, ok := m[key]
+	return ok && json.Unmarshal(raw, v) == nil
+}
+
+// SaveFolder stores the recording folder and leaves every other key as it is.
+func SaveFolder(path, folder string) error { return setKey(path, keyFolder, folder) }
+
+// LoadStartWithWindows returns the stored choice and whether one is stored.
+// Nothing stored means a new install.
+func LoadStartWithWindows(path string) (on, stored bool) {
+	stored = loadKey(path, keyStartup, &on)
+	if !stored {
+		on = false
+	}
+	return on, stored
+}
+
+// SaveStartWithWindows stores the choice of the Start with Windows checkbox.
+func SaveStartWithWindows(path string, on bool) error { return setKey(path, keyStartup, on) }
+
+// LoadOBSWebsocket returns the obs-websocket switch; off when nothing is stored.
+func LoadOBSWebsocket(path string) bool {
+	var on bool
+	if !loadKey(path, keyOBS, &on) {
+		return false
+	}
+	return on
+}
+
+// SaveOBSWebsocket stores the obs-websocket switch. Nothing else uses it yet (CNM-D8).
+func SaveOBSWebsocket(path string, on bool) error { return setKey(path, keyOBS, on) }
+
+// LoadChannel returns the stored YouTube channel title, "" when none.
+func LoadChannel(path string) string {
+	var s string
+	loadKey(path, keyChannel, &s)
+	return s
+}
+
+// SaveChannel stores the YouTube channel title; "" removes it.
+func SaveChannel(path, title string) error {
+	if title == "" {
+		return update(path, func(m map[string]json.RawMessage) { delete(m, keyChannel) })
+	}
+	return setKey(path, keyChannel, title)
 }
