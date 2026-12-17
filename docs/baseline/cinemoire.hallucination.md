@@ -30,6 +30,7 @@ code_ref: "unknown"
 | CNM-D12 | Tray menu keeps a status line | closed | CNM-D6 |
 | CNM-D13 | Server errors give up after 8 retries | closed | CNM-D3 |
 | CNM-D14 | No test writes to the owner's real profile | closed | - |
+| CNM-D15 | Phase 5 scope, uninstall switch, author and icon | closed | CNM-D4, CNM-D5 |
 | CNM-Q4 | Wizard step 3 wording for the Testing path | closed | CNM-D7, CNM-D6 |
 
 ## Closed decisions
@@ -131,6 +132,10 @@ code_ref: "unknown"
 - Decision: automated tests write nothing to the owner's real profile. They use the in-memory credential store and fakes only. Tests that touch the real Windows Credential Manager or the real Recycle Bin live behind the build tag `realmachine` and run by hand only after a per-run yes from the owner, with backup and rollback. Any agent check that writes to Windows Credential Manager, HKCU registry keys, Windows settings, the clipboard, or makes real network calls needs the same per-run yes. Closed 2026-12-18.
 - Owner's words (verbatim option picked on the butler's item 43): "Không, chỉ kho trong bộ nhớ, kiểm kho Windows bằng tay khi có yes".
 - The general rule (writes to the real profile need a per-run yes, with backup and rollback, even for a test) came from the butler's reminder, not from the owner's verbatim words.
+### CNM-D15: Phase 5 scope, uninstall switch, author and icon
+
+- Decision: Phase 5 builds one standalone Windows exe (-trimpath, -H windowsgui, version stamped, icon and file details with product name Cinémoire), no code signing, no installer, no auto-update; a leak audit runs before any push. A command-line switch `cinemoire.exe -uninstall` asks once, then removes the Run and StartupApproved values, the notification keys (AppUserModelId\Cinemoire and the activator CLSID), the Credential Manager entries and the app data folder, and leaves the recordings and YouTube untouched. The author field stays a placeholder until the owner types the name. The icon is drawn from scratch from the brand dot and is approved by the owner before it goes into the build. Closed 2026-12-18.
+- Owner's words (verbatim options picked on the butler's item 45): Phase 5 description: "Đúng, làm tiếp"; the -uninstall switch: "Đồng ý"; author and icon: "Tôi sẽ gõ tên tác giả, cho vẽ icon".
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
 - Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.

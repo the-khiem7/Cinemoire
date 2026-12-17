@@ -68,6 +68,7 @@ Queue window and tray menu sketches approved by the owner 2026-12-18; unblocked.
 ## Phase 5: Packaging
 
 - One Windows executable, no installer prerequisite beyond WebView2.
+- The owner confirmed the Phase 5 description 2026-12-18 with "Đúng, làm tiếp" (CNM-D15): -uninstall switch, author placeholder, icon approved before the build.
 
 ### Phase 1 results (2026-12-18)
 
