@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 )
 
 // Settings is the part of the settings file the wizard owns. The file never
@@ -27,7 +28,13 @@ const (
 	keyDone    = "wizard_done"
 	keyStep    = "wizard_step"
 	keyConsent = "consent_status"
+	// keyBandwidth is owned by the tray, not by Settings: the wizard keeps no
+	// copy of it, so saving the wizard keys never overwrites a newer limit.
+	keyBandwidth = "bandwidth_limit"
 )
+
+// fileMu serializes read-modify-write cycles on the settings file inside one process.
+var fileMu sync.Mutex
 
 // DefaultSettingsPath returns <config dir>/Cinemoire/settings.json, which is
 // %APPDATA%\Cinemoire\settings.json on Windows.
@@ -74,6 +81,8 @@ func LoadSettings(path string) (Settings, error) {
 // SaveSettings writes the wizard keys and keeps any other key already in the
 // file. The write is atomic (temp file in the same folder, then rename).
 func SaveSettings(path string, s Settings) error {
+	fileMu.Lock()
+	defer fileMu.Unlock()
 	m, err := readRaw(path)
 	if err != nil {
 		// A damaged file is replaced rather than blocking setup.
@@ -87,6 +96,45 @@ func SaveSettings(path string, s Settings) error {
 	set(keyDone, s.WizardDone)
 	set(keyStep, s.Step)
 	set(keyConsent, s.Consent)
+	return writeRaw(path, m)
+}
+
+// LoadBandwidthLimit returns the upload speed cap in bytes per second stored
+// in the settings file; 0 means no limit. A missing, negative or unreadable
+// value gives 0.
+func LoadBandwidthLimit(path string) int64 {
+	fileMu.Lock()
+	defer fileMu.Unlock()
+	m, err := readRaw(path)
+	if err != nil {
+		return 0
+	}
+	var v int64
+	if json.Unmarshal(m[keyBandwidth], &v) != nil || v < 0 {
+		return 0
+	}
+	return v
+}
+
+// SaveBandwidthLimit stores the cap in bytes per second (0 for none) and
+// leaves every other key as it is.
+func SaveBandwidthLimit(path string, bytesPerSecond int64) error {
+	if bytesPerSecond < 0 {
+		bytesPerSecond = 0
+	}
+	fileMu.Lock()
+	defer fileMu.Unlock()
+	m, err := readRaw(path)
+	if err != nil {
+		m = map[string]json.RawMessage{}
+	}
+	b, _ := json.Marshal(bytesPerSecond)
+	m[keyBandwidth] = b
+	return writeRaw(path, m)
+}
+
+// writeRaw writes the settings atomically (temp file in the same folder, then rename).
+func writeRaw(path string, m map[string]json.RawMessage) error {
 	out, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
 		return err

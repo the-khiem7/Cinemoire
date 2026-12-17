@@ -77,6 +77,8 @@ type Options struct {
 	Identify func(ctx context.Context) string
 	// OnFinish runs after the settings file is written; may be nil.
 	OnFinish func()
+	// OnSignedIn runs after a sign in succeeded and its token is stored; may be nil.
+	OnSignedIn func()
 }
 
 // Service is bound to the frontend. All exported methods are callable from it.
@@ -392,6 +394,9 @@ func (s *Service) runSignIn(ctx context.Context, cancel context.CancelFunc, clie
 		return
 	}
 	s.signedIn, s.account, s.message = true, account, ""
+	if s.opt.OnSignedIn != nil {
+		go s.opt.OnSignedIn() // not under s.mu: the callback may call back into the service
+	}
 }
 
 // signInMessage turns a sign-in failure into a short sentence. The error text
