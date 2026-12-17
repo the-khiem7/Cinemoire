@@ -5,6 +5,7 @@ package uninstall
 import (
 	"errors"
 	"os"
+	"path/filepath"
 	"time"
 
 	"golang.org/x/sys/windows"
@@ -29,15 +30,17 @@ const (
 
 // Real returns the parts that act on this PC. dataDir is %APPDATA%\Cinemoire.
 func Real(dataDir string) Deps {
+	exe, _ := os.Executable()
 	return Deps{
 		Dialog:        messageBoxes{},
 		Stopper:       runningApp{},
 		Startup:       startup.Registry(),
 		StartupName:   startup.DefaultName,
-		Notifications: NotificationRemover{Keys: hkcu{}},
+		Notifications: NotificationRemover{Keys: hkcu{}, TempDir: os.TempDir(), Files: osFiles{}},
 		Credentials:   auth.NewStore(),
 		Files:         osFiles{},
 		DataDir:       dataDir,
+		WebViewDir:    WebViewDirFor(filepath.Dir(dataDir), exe),
 	}
 }
 

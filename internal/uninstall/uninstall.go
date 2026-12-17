@@ -1,7 +1,8 @@
 // Package uninstall implements "cinemoire.exe -uninstall": one confirmation,
 // then it stops a running Cinémoire and removes what the app put on this PC
-// (the start with Windows entry, the notification registration, the saved
-// Google sign-in, and the app data folder). The recordings folder and the
+// (the start with Windows entry, the notification registration and its image
+// in the temp folder, the saved Google sign-in, the app data folder, and the
+// folder the web view keeps next to it). The recordings folder and the
 // YouTube videos are never touched.
 //
 // Every removal sits behind a small interface, so tests run on fakes and
@@ -67,6 +68,11 @@ type Deps struct {
 	Files         Files
 	// DataDir is the app data folder, %APPDATA%\Cinemoire.
 	DataDir string
+	// WebViewDir is the folder WebView2 keeps its data in: the UI library
+	// uses %APPDATA%\<name of the exe> (chromium.go, "dataPath = filepath.Join(
+	// os.Getenv("AppData"), currentExeName)") when the app sets no path, and
+	// this app sets none. It sits beside DataDir.
+	WebViewDir string
 }
 
 // Run asks once and, after Yes, removes everything. It reports whether the
@@ -74,6 +80,9 @@ type Deps struct {
 // stopped, nothing is removed.
 func Run(d Deps) (bool, error) {
 	if err := checkDataDir(d.DataDir); err != nil {
+		return false, err
+	}
+	if err := checkWebViewDir(d.WebViewDir, d.DataDir); err != nil {
 		return false, err
 	}
 	if !d.Dialog.Confirm(Title, Text) {
@@ -93,6 +102,7 @@ func Run(d Deps) (bool, error) {
 	step("notification registration", d.Notifications.Remove())
 	step("Google sign-in", d.Credentials.Delete())
 	step("app data folder", d.Files.RemoveAll(d.DataDir))
+	step("web view folder", d.Files.RemoveAll(d.WebViewDir))
 	if err := errors.Join(errs...); err != nil {
 		d.Dialog.Inform(Title, "Cinémoire could not remove everything. Close Cinémoire and run the removal again.")
 		return false, err
@@ -104,6 +114,27 @@ func Run(d Deps) (bool, error) {
 func checkDataDir(dir string) error {
 	if dir == "" || !filepath.IsAbs(dir) || filepath.Base(filepath.Clean(dir)) != DataDirName {
 		return errors.New("uninstall: refusing to remove a folder that is not the app data folder")
+	}
+	return nil
+}
+
+// WebViewDirFor is the folder the web view uses for an exe at exePath: the
+// UI library puts it at %APPDATA%\<file name of the exe>. appData is the
+// folder that holds DataDir, %APPDATA%.
+func WebViewDirFor(appData, exePath string) string {
+	return filepath.Join(appData, filepath.Base(exePath))
+}
+
+// checkWebViewDir accepts only a folder named like an exe (ending in .exe)
+// that sits in the same parent as the app data folder, and is not that folder.
+func checkWebViewDir(dir, dataDir string) error {
+	bad := errors.New("uninstall: refusing to remove a folder that is not the web view folder")
+	if dir == "" || !filepath.IsAbs(dir) {
+		return bad
+	}
+	dir = filepath.Clean(dir)
+	if !strings.EqualFold(filepath.Ext(dir), ".exe") || !strings.EqualFold(filepath.Dir(dir), filepath.Dir(filepath.Clean(dataDir))) {
+		return bad
 	}
 	return nil
 }
@@ -129,11 +160,29 @@ const (
 
 var guidPattern = regexp.MustCompile(`^\{[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\}$`)
 
-// NotificationRemover removes the notification registration from a KeyTree.
-type NotificationRemover struct{ Keys KeyTree }
+// ImageName is the file name of the notification image: the notification
+// service writes filepath.Join(os.TempDir(), appName+guid+".png") with the app
+// name "Cinemoire" and the GUID of the activator (notifications_windows.go,
+// "wn.iconPath = filepath.Join(os.TempDir(), wn.appName+wn.appGUID+".png")").
+func ImageName(guid string) string { return AppName + guid + ".png" }
 
-// Remove deletes the activator CLSID key named by the app's registration, then
-// the registration itself. A GUID that is not a plain GUID is not followed.
+// AppName is the application name the notification service files its
+// registration and image under.
+const AppName = "Cinemoire"
+
+// NotificationRemover removes the notification registration from a KeyTree
+// and, when Files is set, the notification image in TempDir.
+type NotificationRemover struct {
+	Keys KeyTree
+	// TempDir is the temp folder (os.TempDir); Files removes the image there.
+	TempDir string
+	Files   Files
+}
+
+// Remove deletes the notification image named by the app's GUID, the
+// activator CLSID key of that GUID, then the registration itself. The image
+// is read from the registration before it goes, and only the one exact file
+// name is removed. A GUID that is not a plain GUID is not followed.
 func (n NotificationRemover) Remove() error {
 	guid, ok, err := n.Keys.GetString(AppIDKey, ActivatorValue)
 	if err != nil {
@@ -142,6 +191,9 @@ func (n NotificationRemover) Remove() error {
 	var errs []error
 	if ok && strings.TrimSpace(guid) != "" {
 		if guidPattern.MatchString(guid) {
+			if n.Files != nil && filepath.IsAbs(n.TempDir) {
+				errs = append(errs, n.Files.RemoveAll(filepath.Join(n.TempDir, ImageName(guid))))
+			}
 			errs = append(errs, n.Keys.DeleteTree(fmt.Sprintf(clsidKeyPattern, guid)))
 		} else {
 			errs = append(errs, errors.New("the stored activator is not a GUID, left alone"))

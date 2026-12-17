@@ -55,6 +55,8 @@ type rig struct {
 	keys   *fakeKeys
 	deps   Deps
 	dataDr string
+	webDir string
+	tmpDir string
 }
 
 const testGUID = "{12345678-1234-1234-1234-123456789abc}"
@@ -68,6 +70,8 @@ func newRig(yes bool) *rig {
 		creds:  auth.NewMemoryStore(),
 		keys:   &fakeKeys{values: map[string]string{AppIDKey + "|" + ActivatorValue: testGUID}},
 		dataDr: filepath.Join(t_abs(), "Roaming", DataDirName),
+		webDir: filepath.Join(t_abs(), "Roaming", "Cinemoire.exe"),
+		tmpDir: filepath.Join(t_abs(), "Temp"),
 	}
 	_ = r.run.Set(startup.DefaultName, `"x"`)
 	r.run.MarkTurnedOff(startup.DefaultName)
@@ -75,8 +79,8 @@ func newRig(yes bool) *rig {
 	_ = r.creds.SaveToken(&oauth2.Token{AccessToken: "a", RefreshToken: "r"})
 	r.deps = Deps{
 		Dialog: r.dlg, Stopper: r.stop, Startup: r.run, StartupName: startup.DefaultName,
-		Notifications: NotificationRemover{Keys: r.keys}, Credentials: r.creds, Files: r.files,
-		DataDir: r.dataDr,
+		Notifications: NotificationRemover{Keys: r.keys, TempDir: r.tmpDir, Files: r.files}, Credentials: r.creds, Files: r.files,
+		DataDir: r.dataDr, WebViewDir: r.webDir,
 	}
 	return r
 }
@@ -128,8 +132,10 @@ func TestYesRemovesExactlyTheListedItems(t *testing.T) {
 	if _, err := r.creds.LoadClient(); !errors.Is(err, auth.ErrNotFound) {
 		t.Error("client left")
 	}
-	if !reflect.DeepEqual(r.files.removed, []string{r.dataDr}) {
-		t.Errorf("folders removed: %v, want only %v", r.files.removed, r.dataDr)
+	// Exactly these paths, and nothing else in %APPDATA% or %TEMP%.
+	wantFiles := []string{filepath.Join(r.tmpDir, "Cinemoire"+testGUID+".png"), r.dataDr, r.webDir}
+	if !reflect.DeepEqual(r.files.removed, wantFiles) {
+		t.Errorf("paths removed: %v, want exactly %v", r.files.removed, wantFiles)
 	}
 	if !reflect.DeepEqual(r.dlg.informed, []string{DoneText}) {
 		t.Errorf("messages after Yes: %q", r.dlg.informed)
@@ -196,5 +202,58 @@ func TestNotificationRemoverFollowsOnlyAGUID(t *testing.T) {
 	empty := &fakeKeys{values: map[string]string{}}
 	if err := (NotificationRemover{Keys: empty}).Remove(); err != nil || !reflect.DeepEqual(empty.deleted, []string{AppIDKey}) {
 		t.Errorf("empty: %v %v", err, empty.deleted)
+	}
+}
+
+func TestImageNameAndWebViewDirRules(t *testing.T) {
+	if got := ImageName(testGUID); got != "Cinemoire{12345678-1234-1234-1234-123456789abc}.png" {
+		t.Errorf("image name %q", got)
+	}
+	appData := filepath.Join(t_abs(), "Roaming")
+	if got := WebViewDirFor(appData, filepath.Join(t_abs(), "Apps", "Cinemoire.exe")); got != filepath.Join(appData, "Cinemoire.exe") {
+		t.Errorf("web view dir %q", got)
+	}
+}
+
+func TestRefusesAnotherWebViewFolder(t *testing.T) {
+	roaming := filepath.Join(t_abs(), "Roaming")
+	for _, dir := range []string{
+		"", "Cinemoire.exe", // not absolute
+		roaming,                                          // the whole %APPDATA%
+		filepath.Join(roaming, "Cinemoire"),              // the data folder
+		filepath.Join(roaming, "Other"),                  // no .exe name
+		filepath.Join(roaming, "Other", "Cinemoire.exe"), // not beside the data folder
+		filepath.Join(t_abs(), "Temp", "Cinemoire.exe"),
+	} {
+		r := newRig(true)
+		r.deps.WebViewDir = dir
+		if removed, err := Run(r.deps); err == nil || removed {
+			t.Errorf("dir %q: removed=%v err=%v", dir, removed, err)
+		}
+		if len(r.files.removed) != 0 || r.dlg.text != "" || r.stop.calls != 0 {
+			t.Errorf("dir %q: acted anyway", dir)
+		}
+	}
+}
+
+func TestNotificationImageOnlyWithAGUID(t *testing.T) {
+	tmp := filepath.Join(t_abs(), "Temp")
+	// A stored value that is not a GUID must not build a file name.
+	files := &fakeFiles{}
+	keys := &fakeKeys{values: map[string]string{AppIDKey + "|" + ActivatorValue: `..\x`}}
+	_ = NotificationRemover{Keys: keys, TempDir: tmp, Files: files}.Remove()
+	// No registration: the GUID is unknown, so no image is touched.
+	none := &fakeFiles{}
+	if err := (NotificationRemover{Keys: &fakeKeys{values: map[string]string{}}, TempDir: tmp, Files: none}).Remove(); err != nil {
+		t.Fatal(err)
+	}
+	// A relative temp folder is refused.
+	rel := &fakeFiles{}
+	keys2 := &fakeKeys{values: map[string]string{AppIDKey + "|" + ActivatorValue: testGUID}}
+	_ = NotificationRemover{Keys: keys2, TempDir: "Temp", Files: rel}.Remove()
+	for name, f := range map[string]*fakeFiles{"non-GUID": files, "no registration": none, "relative temp": rel} {
+		if len(f.removed) != 0 {
+			t.Errorf("%s: removed %v", name, f.removed)
+		}
 	}
 }
