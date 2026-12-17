@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinemoire setup</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
+      <span>Cinémoire setup</span>
+    </div>
+    <span class="count" id="count" aria-live="polite"></span>
+  </header>
+  <ol class="dots" id="dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+
+  <main id="main">
+    <!-- 1 -->
+    <section class="step" data-step="0" hidden>
+      <h1 tabindex="-1">Welcome</h1>
+      <p class="lead">Cinémoire uploads finished recordings to your YouTube as private, keeps the recording date, then moves the local file to the Recycle Bin.</p>
+      <p class="box">You use your own Google project. It takes about 5 minutes, once.</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="step" data-step="1" hidden>
+      <h1 tabindex="-1">Create a Google project</h1>
+      <p class="lead">Open the page, create a project, enable YouTube Data API v3.</p>
+      <div class="actions">
+        <button type="button" class="btn wide" data-open="project">Open Google Cloud Console</button>
+        <button type="button" class="btn wide" data-open="api">Enable YouTube Data API</button>
+      </div>
+      <p class="msg" data-open-msg role="alert"></p>
+      <p class="note">Videos over 15 min need a phone-verified YouTube account. Verify at youtube.com/verify.</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="step" data-step="2" hidden>
+      <h1 tabindex="-1">Consent screen</h1>
+      <p class="lead">Set publishing status to <b>In production</b>.</p>
+      <div class="actions">
+        <button type="button" class="btn wide" data-open="consent">Open consent screen page</button>
+      </div>
+      <p class="msg" data-open-msg role="alert"></p>
+      <p class="note">In “Testing”, Google signs you out every 7 days.</p>
+      <fieldset class="choices">
+        <legend>How did it end?</legend>
+        <label class="choice">
+          <input type="radio" name="consent" value="production">
+          <span>I set it to In production</span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="consent" value="testing">
+          <span>Google does not allow it. I stay in Testing and add my own account as a test user.<small>Sign in then expires every 7 days. Cinémoire shows “signed out, sign in again” instead of failing.</small></span>
+        </label>
+      </fieldset>
+    </section>
+
+    <!-- 4 -->
+    <section class="step" data-step="3" hidden>
+      <h1 tabindex="-1">Add your client</h1>
+      <p class="lead">Create a Desktop OAuth client, download the JSON, paste it or drop the file here.</p>
+      <div class="actions">
+        <button type="button" class="btn wide" data-open="credentials">Open Credentials page</button>
+      </div>
+      <p class="msg" data-open-msg role="alert"></p>
+      <label class="field-label" for="clientText">Client JSON</label>
+      <textarea id="clientText" class="drop" rows="5" spellcheck="false" autocomplete="off" placeholder='{ "installed": { ... } }'></textarea>
+      <p class="status" id="clientStatus" role="status"></p>
+    </section>
+
+    <!-- 5 -->
+    <section class="step" data-step="4" hidden>
+      <h1 tabindex="-1">Sign in</h1>
+      <p class="lead">Your browser opens. Choose the YouTube account and allow upload access.</p>
+      <p class="note">Google will say the app is not verified. It is your own project, so choose <b>Advanced</b>, then <b>Continue</b>.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="signInBtn">Sign in with Google</button>
+        <button type="button" class="btn ghost" id="cancelBtn" hidden>Cancel</button>
+      </div>
+      <div class="progress" id="progress" hidden><i></i></div>
+      <p class="status" id="signStatus" role="status"></p>
+      <p class="small">The token is kept in Windows Credential Manager.</p>
+    </section>
+
+    <!-- 6 -->
+    <section class="step" data-step="5" hidden>
+      <h1 tabindex="-1">Recording folder</h1>
+      <p class="lead">Where OBS saves recordings.</p>
+      <label class="field-label" for="folder">Folder</label>
+      <div class="row">
+        <input id="folder" type="text" spellcheck="false" autocomplete="off" placeholder="Full path of the folder">
+        <button type="button" class="btn" id="browseBtn">Browse</button>
+      </div>
+      <p class="status" id="folderStatus" role="status"></p>
+      <p class="small">Uploads are always private. Local files go to the Recycle Bin only after YouTube finishes processing.</p>
+    </section>
+  </main>
+
+  <p class="msg bar" id="error" role="alert"></p>
+  <footer class="foot">
+    <button type="button" class="btn" id="backBtn">Back</button>
+    <button type="button" class="btn primary" id="nextBtn">Next</button>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
