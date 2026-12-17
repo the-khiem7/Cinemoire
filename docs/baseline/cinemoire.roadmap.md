@@ -50,11 +50,11 @@ Verification gate: an end-to-end run with a real OBS recording.
 
 ## Phase 3: Setup wizard
 
-Wizard sketch approved by the owner 2026-12-18 (docs/sketches/ui-sketches.html); unblocked.
+Wizard sketch approved by the owner 2026-12-18; owner confirmed the Phase 3 description 2026-12-18 with "Đúng, làm tiếp" (docs/sketches/ui-sketches.html); unblocked.
 
 - Steps open the right Google Cloud console pages, take the pasted client JSON, sign in, and store the refresh token in Windows Credential Manager.
 - Warn about "In production" consent status (7-day token expiry in Testing) and phone verification for videos over 15 minutes.
-- Step 3 offers the Testing path only after the owner approves CNM-Q4 (until then it follows the approved sketch).
+- Step 3 offers both outcomes, "In production" and Testing with the 7-day warning (CNM-Q4, closed, owner approved).
 
 Acceptance: a new user reaches a working sign-in from a fresh machine by following the wizard alone.
 

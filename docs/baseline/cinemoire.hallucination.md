@@ -23,7 +23,7 @@ code_ref: "unknown"
 | CNM-Q2 | Failed or rejected YouTube processing | closed | CNM-D3 |
 | CNM-Q3 | Title format | closed | CNM-D1 |
 | CNM-D7 | Consent screen stays in Testing | closed | CNM-D2 |
-| CNM-Q4 | Wizard step 3 wording for the Testing path | open | CNM-D7, CNM-D6 |
+| CNM-Q4 | Wizard step 3 wording for the Testing path | closed | CNM-D7, CNM-D6 |
 
 ## Closed decisions
 
@@ -88,8 +88,16 @@ code_ref: "unknown"
 - Owner's words (verbatim): "3. tôi đang lo là bị duplicate datetime khi obs thường sẽ đặt tên file là datetime"
 - Approval (verbatim option picked on the butler's item): "Đồng ý", for the question "Tiêu đề: nếu tên file đã có ngày giờ thì giữ nguyên, không thì thêm ngày giờ phía trước?".
 
-## Open questions
-
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
-The approved wizard sketch (docs/sketches/ui-sketches.html, step 3) tells the user to set the consent screen to "In production". On the owner's test project that was not possible (CNM-D7). A real user may meet the same block. Proposed change to step 3, needing the owner's approval before it is built: show both outcomes, "In production" if Google allows it, otherwise stay in "Testing", add your own account as a test user, and know that sign-in then expires every 7 days; the app shows "signed out, sign in again" instead of failing.
+- Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.
+- Owner's words (verbatim option picked on the butler's item), question "Wizard có đường Testing (cảnh báo phải đăng nhập lại sau 7 ngày) không?": "Có, vì In production chưa làm được".
+- Context: the approved wizard sketch (docs/sketches/ui-sketches.html, step 3) says "In production"; on the owner's test project Publish stayed disabled (CNM-D7). The Testing wording to show: if Google does not allow publishing, stay in "Testing", add your own account as a test user, and know that sign-in then expires every 7 days; the app shows "signed out, sign in again" instead of failing.
+
+### CNM-D3 clarification (2026-12-18)
+
+- Owner's words (verbatim option picked on the butler's item), question "Chữ ngay trong yêu cầu xóa file: nghĩa là xóa vào Recycle Bin ngay sau khi YouTube báo xử lý xong?": "Đúng".
+
+## Open questions
+
+None.
