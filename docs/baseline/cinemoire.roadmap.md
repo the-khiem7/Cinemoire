@@ -70,7 +70,11 @@ Queue window and tray menu sketches approved by the owner 2026-12-18; unblocked.
 
 ### Phase 1 results (2026-12-18)
 
-- Resume: killed upload resumes the same session with 0 bytes re-sent (local fake server, 200 MB, 4 kill scenarios); real-channel gate still open.
+- Resume: killed upload resumes the same session with 0 bytes re-sent (local fake server, 200 MB, 4 kill scenarios).
+- Real-channel gate (test channel, project in Testing mode, 2026-12-17): a 4 s clip uploaded as private, was reported processed, kept its dated title once (the file name already carried the date) and was deleted afterwards. A 3 GB random file killed at about 25 percent resumed from the saved offset (no restart from zero) and finished, about 4 MB/s on this link; YouTube then stopped processing it as expected (random bytes), and the video never appeared in the API listing while Studio showed it as failed. The channel is empty again.
+- Finding: the processing poll treats a missing video as a transient error and keeps polling until its limit. A video that YouTube drops needs to become Failed after a few consecutive not-found answers.
+- Finding: recordingDate returned by the API shows the day only (time 00:00); the recording time lives in the title.
+- Limits to document: the OAuth consent screen cannot be published without a public privacy page, so a project stays in Testing and sign-in expires after 7 days; videos over 15 minutes need a phone-verified channel; the sign-in screen warns about an unverified app.
 - Idle RAM, Wails v3.1.0, Go 1.26.1, exe 12.0 MB: window never opened, main process 3.6 MB private working set, 48.6 MB commit, no WebView2 child. After open then close: 5.4 MB private working set, 51.1 MB commit, no WebView2 child. Window open: 6 children, 69 MB private working set.
 - Wails needs DisableQuitOnLastWindowClosed; closing destroys the window and releases the WebView.
 - Not verified: a real tray-menu click.
