@@ -3,7 +3,7 @@ baseline_schema: "3.1.0"
 pack: "cinemoire"
 document: "hallucination"
 status: "active"
-updated: "2026-12-17"
+updated: "2026-12-18"
 code_ref: "unknown"
 ---
 
@@ -19,9 +19,11 @@ code_ref: "unknown"
 | CNM-D4 | Tech stack | closed | - |
 | CNM-D5 | Product name and spelling | closed | - |
 | CNM-D6 | Sketch approval before UI code | closed | - |
-| CNM-Q1 | obs-websocket default | open | CNM-D2 |
-| CNM-Q2 | Failed or rejected YouTube processing | open | CNM-D3 |
-| CNM-Q3 | Title format | open | CNM-D1 |
+| CNM-Q1 | obs-websocket default | closed | CNM-D2 |
+| CNM-Q2 | Failed or rejected YouTube processing | closed | CNM-D3 |
+| CNM-Q3 | Title format | closed | CNM-D1 |
+| CNM-D7 | Consent screen stays in Testing | closed | CNM-D2 |
+| CNM-Q4 | Wizard step 3 wording for the Testing path | open | CNM-D7, CNM-D6 |
 
 ## Closed decisions
 
@@ -61,22 +63,34 @@ code_ref: "unknown"
 - Decision: The setup wizard, queue window and tray menu each get a plain-word description, a simple sketch and measurable acceptance criteria, and the owner approves the sketch before any code for that screen. Decided by the owner as a standing rule for all projects; recorded for this pack 2026-12-17.
 - Why: text alone drifted between owner, analyst, orchestrator and workers on an earlier project [user].
 
-## Open questions
+### CNM-D7: Consent screen stays in Testing
+
+- Decision: the test project (Cinemoire Test, on the owner's DKG test account) stays in publishing status Testing, with the owner's own account as the only test user. In production is decided later, when the project has a landing page that can host a privacy page. Recorded 2026-12-18.
+- Source: relayed by the butler, not the owner's verbatim words: "Go with A: stay in Testing and add only the DKG account as a test user ... Do not use placeholder links. In production is decided later when the project has a landing page that can host a privacy page."
+- Why: in the Google Cloud console the Publish app button stayed disabled ("complete your configuration on the Branding page") although app name, support email and contact email were set; the missing item was not found [agent]. Sign-in in Testing expires after 7 days [agent].
+- Evidence: docs/baseline/cinemoire.roadmap.md, "Phase 1 results".
+
+## Closed questions
 
 ### CNM-Q1: obs-websocket default
 
-Should the optional obs-websocket `RecordStateChanged` signal be off by default, with folder watching as the only default finish signal?
-
-- Recommendation: off by default. Folder watching with a file-closed check works on the simplest setup and needs no password; the wizard offers websocket as an extra step.
+- Decision: off by default; folder watching with a file-closed check is the default finish signal; websocket stays an optional extra for later.
+- Owner's words (verbatim): "1. vì sao cần nó ? dùng để làm gì ?" Then the butler relayed: "Owner answers: (1) obs-websocket off by default, optional later." [relayed, not verbatim]
+- Explanation given to the owner: websocket only adds an exact "recording stopped" event and the output path, and costs a password and a setup step; folder watching already detects a finished recording.
 
 ### CNM-Q2: Failed or rejected YouTube processing
 
-What happens to the local file when YouTube processing fails or the upload is rejected?
-
-- Recommendation: keep the local file, mark the queue entry failed, notify the user, and offer retry. Never move it to the Recycle Bin.
+- Decision: keep the local file, mark the queue entry failed, notify the user, offer retry. Never move it to the Recycle Bin.
+- Owner's words (verbatim): "2. approve"
 
 ### CNM-Q3: Title format
 
-Is `YYYY-MM-DD HH-mm · <file name>` the title format, with the recording date taken from the file creation time?
+- Decision: if the file name already contains a parseable date and time, use the file name as the title unchanged and take the recording date from it; otherwise the title is `YYYY-MM-DD HH-mm - <file name>` (ASCII hyphen) with the file creation time as the date. Never prefix twice.
+- Owner's words (verbatim): "3. tôi đang lo là bị duplicate datetime khi obs thường sẽ đặt tên file là datetime"
+- The butler relayed the approval: "(3) title rule approved: if the file stem already contains a parseable datetime, use the stem unchanged and take recordingDate from it; otherwise prefix YYYY-MM-DD HH-mm - <stem> from the file creation time; never prefix twice." [relayed, not verbatim]
 
-- Recommendation: yes, with the file creation time as the source and the OBS default file name pattern parsed first when it holds a date.
+## Open questions
+
+### CNM-Q4: Wizard step 3 wording for the Testing path
+
+The approved wizard sketch (docs/sketches/ui-sketches.html, step 3) tells the user to set the consent screen to "In production". On the owner's test project that was not possible (CNM-D7). A real user may meet the same block. Proposed change to step 3, needing the owner's approval before it is built: show both outcomes, "In production" if Google allows it, otherwise stay in "Testing", add your own account as a test user, and know that sign-in then expires every 7 days; the app shows "signed out, sign in again" instead of failing.

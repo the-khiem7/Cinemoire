@@ -37,7 +37,7 @@ Verification gate: a real upload to a test YouTube channel, not a build or a moc
 The core feature, CNM-D1 (core scope), on the simplest setup: one folder, no obs-websocket.
 
 - Watch the recording folder; queue a file only after it is closed and, when remux is enabled, after the remuxed file is finished.
-- Upload with `privacyStatus = private` always set, `recordingDetails.recordingDate`, and the dated title (format pending CNM-Q3).
+- Upload with `privacyStatus = private` always set, `recordingDetails.recordingDate`, and the dated title (CNM-Q3, closed).
 - Persist the queue and session URIs so a restart resumes.
 - Poll processing status; move the file to the Recycle Bin once processed (CNM-D3).
 
@@ -54,6 +54,7 @@ Wizard sketch approved by the owner 2026-12-18 (docs/sketches/ui-sketches.html);
 
 - Steps open the right Google Cloud console pages, take the pasted client JSON, sign in, and store the refresh token in Windows Credential Manager.
 - Warn about "In production" consent status (7-day token expiry in Testing) and phone verification for videos over 15 minutes.
+- Step 3 offers the Testing path only after the owner approves CNM-Q4 (until then it follows the approved sketch).
 
 Acceptance: a new user reaches a working sign-in from a fresh machine by following the wizard alone.
 
