@@ -60,7 +60,7 @@ Acceptance: a new user reaches a working sign-in from a fresh machine by followi
 
 ## Phase 4: Tray and settings
 
-Queue window and tray menu sketches approved by the owner 2026-12-18; unblocked.
+Queue window and tray menu sketches approved by the owner 2026-12-18; unblocked. The owner confirmed the Phase 4 description 2026-12-18 with "Đúng, làm tiếp". obs-websocket connection is later (CNM-D8); Settings also has a "Start with Windows" checkbox, on by default (CNM-D9). The engine still needs: bandwidth limit, distinct signed-out and daily-quota states, progress with speed, pause at the next chunk.
 
 - Tray menu: queue, pause/resume, bandwidth limit, open settings, quit. Error notifications.
 - Settings: recording folder, optional obs-websocket (default pending CNM-Q1).

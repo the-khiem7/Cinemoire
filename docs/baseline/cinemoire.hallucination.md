@@ -23,6 +23,8 @@ code_ref: "unknown"
 | CNM-Q2 | Failed or rejected YouTube processing | closed | CNM-D3 |
 | CNM-Q3 | Title format | closed | CNM-D1 |
 | CNM-D7 | Consent screen stays in Testing | closed | CNM-D2 |
+| CNM-D8 | obs-websocket integration is not in Phase 4 | closed | CNM-Q1 |
+| CNM-D9 | Start with Windows, on by default | closed | CNM-D1 |
 | CNM-Q4 | Wizard step 3 wording for the Testing path | closed | CNM-D7, CNM-D6 |
 
 ## Closed decisions
@@ -88,6 +90,17 @@ code_ref: "unknown"
 - Owner's words (verbatim): "3. tôi đang lo là bị duplicate datetime khi obs thường sẽ đặt tên file là datetime"
 - Approval (verbatim option picked on the butler's item): "Đồng ý", for the question "Tiêu đề: nếu tên file đã có ngày giờ thì giữ nguyên, không thì thêm ngày giờ phía trước?".
 
+### CNM-D8: obs-websocket integration is not in Phase 4
+
+- Decision: Phase 4 has only the obs-websocket switch in Settings, off by default (CNM-Q1). The websocket connection itself comes later. Closed 2026-12-18.
+- Owner's words (verbatim option picked on the butler's item), question "Phần kết nối obs-websocket để sau, Phase 4 chỉ có công tắc tắt sẵn trong Settings?": "Đúng, để sau".
+
+### CNM-D9: Start with Windows, on by default
+
+- Decision: Settings has a "Start with Windows" checkbox, ticked by default. It uses the per-user Run key or a Startup shortcut, nothing that needs administrator rights, and is removed cleanly when unticked or on uninstall. Closed 2026-12-18.
+- Owner's words (verbatim option picked on the butler's item), question "App có tự khởi động cùng Windows không?": "Có, ô chọn trong Settings, bật sẵn".
+- Note: the agent had suggested off by default; the owner chose on [user].
+- The per-user Run key or Startup shortcut detail came from the butler's note on the answer, not from the owner's words.
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
 - Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.
