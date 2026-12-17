@@ -66,16 +66,15 @@ code_ref: "unknown"
 ### CNM-D7: Consent screen stays in Testing
 
 - Decision: the test project (Cinemoire Test, on the owner's DKG test account) stays in publishing status Testing, with the owner's own account as the only test user. In production is decided later, when the project has a landing page that can host a privacy page. Recorded 2026-12-18.
-- Source: relayed by the butler, not the owner's verbatim words: "Go with A: stay in Testing and add only the DKG account as a test user ... Do not use placeholder links. In production is decided later when the project has a landing page that can host a privacy page."
+- Decided by: the butler, under the owner's delegation, and reported to the owner afterwards; the owner did not object. It is not an owner decision. The delegation, in the owner's words (verbatim): "Bạn làm hết cho tôi. Nhưng nhớ phải cap màn hình lại và lưu vào 1 folder trong repo (nhớ thêm vào git exclude thay vì git ignore). Đoạn nào cần tôi thì dừng lại và hỏi".
 - Why: in the Google Cloud console the Publish app button stayed disabled ("complete your configuration on the Branding page") although app name, support email and contact email were set; the missing item was not found [agent]. Sign-in in Testing expires after 7 days [agent].
 - Evidence: docs/baseline/cinemoire.roadmap.md, "Phase 1 results".
-
 ## Closed questions
 
 ### CNM-Q1: obs-websocket default
 
 - Decision: off by default; folder watching with a file-closed check is the default finish signal; websocket stays an optional extra for later.
-- Owner's words (verbatim): "1. vì sao cần nó ? dùng để làm gì ?" Then the butler relayed: "Owner answers: (1) obs-websocket off by default, optional later." [relayed, not verbatim]
+- Owner's words (verbatim): first "1. vì sao cần nó ? dùng để làm gì ?"; then, from the butler's item, the owner picked the option "Đồng ý, tắt mặc định" for the question "obs-websocket: tắt mặc định, để tùy chọn sau?".
 - Explanation given to the owner: websocket only adds an exact "recording stopped" event and the output path, and costs a password and a setup step; folder watching already detects a finished recording.
 
 ### CNM-Q2: Failed or rejected YouTube processing
@@ -87,7 +86,7 @@ code_ref: "unknown"
 
 - Decision: if the file name already contains a parseable date and time, use the file name as the title unchanged and take the recording date from it; otherwise the title is `YYYY-MM-DD HH-mm - <file name>` (ASCII hyphen) with the file creation time as the date. Never prefix twice.
 - Owner's words (verbatim): "3. tôi đang lo là bị duplicate datetime khi obs thường sẽ đặt tên file là datetime"
-- The butler relayed the approval: "(3) title rule approved: if the file stem already contains a parseable datetime, use the stem unchanged and take recordingDate from it; otherwise prefix YYYY-MM-DD HH-mm - <stem> from the file creation time; never prefix twice." [relayed, not verbatim]
+- Approval (verbatim option picked on the butler's item): "Đồng ý", for the question "Tiêu đề: nếu tên file đã có ngày giờ thì giữ nguyên, không thì thêm ngày giờ phía trước?".
 
 ## Open questions
 
