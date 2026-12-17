@@ -50,7 +50,7 @@ Verification gate: an end-to-end run with a real OBS recording.
 
 ## Phase 3: Setup wizard
 
-Blocked until the owner approves the wizard sketch (CNM-D6).
+Wizard sketch approved by the owner 2026-12-18 (docs/sketches/ui-sketches.html); unblocked.
 
 - Steps open the right Google Cloud console pages, take the pasted client JSON, sign in, and store the refresh token in Windows Credential Manager.
 - Warn about "In production" consent status (7-day token expiry in Testing) and phone verification for videos over 15 minutes.
@@ -59,7 +59,7 @@ Acceptance: a new user reaches a working sign-in from a fresh machine by followi
 
 ## Phase 4: Tray and settings
 
-Blocked until the owner approves the queue window and tray menu sketches (CNM-D6).
+Queue window and tray menu sketches approved by the owner 2026-12-18; unblocked.
 
 - Tray menu: queue, pause/resume, bandwidth limit, open settings, quit. Error notifications.
 - Settings: recording folder, optional obs-websocket (default pending CNM-Q1).
