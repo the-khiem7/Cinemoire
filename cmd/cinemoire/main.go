@@ -4,9 +4,13 @@
 //
 // Build without a console window:
 //
-//	go build -trimpath -ldflags "-s -w -H windowsgui" -o cinemoire.exe ./cmd/cinemoire
+//	pwsh scripts/build.ps1
 //
-// The version shown in Settings is set with -ldflags "-X main.version=0.2".
+// which stamps the version shown in Settings with -X main.version. The icon and
+// the file details come from rsrc_windows_amd64.syso (see build/winres.ps1).
+//
+// "cinemoire.exe -uninstall" asks once and then removes everything the app put
+// on this PC; see package uninstall.
 package main
 
 import (
@@ -18,6 +22,7 @@ import (
 	"io/fs"
 	"log"
 	"log/slog"
+	"os"
 	"path/filepath"
 	"sync"
 	"time"
@@ -30,6 +35,7 @@ import (
 	"cinemoire/internal/engine"
 	"cinemoire/internal/shell"
 	"cinemoire/internal/startup"
+	"cinemoire/internal/uninstall"
 	"cinemoire/internal/wizard"
 )
 
@@ -94,6 +100,7 @@ func (s *slot) close() {
 
 func main() {
 	showWizard := flag.Bool("wizard", false, "open the setup wizard at start")
+	doUninstall := flag.Bool("uninstall", false, "remove Cinémoire from this PC after one confirmation")
 	flag.Parse()
 
 	settingsPath, err := wizard.DefaultSettingsPath()
@@ -101,6 +108,12 @@ func main() {
 		log.Fatal(err)
 	}
 	dataDir := filepath.Dir(settingsPath) // %APPDATA%\Cinemoire
+	if *doUninstall {
+		if _, err := uninstall.Run(uninstall.Real(dataDir)); err != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	store := auth.NewStore()
 
 	appCtx, stopApp := context.WithCancel(context.Background())
@@ -279,6 +292,7 @@ func main() {
 
 	app = application.New(application.Options{
 		Name:        "Cinemoire",
+		Icon:        shell.AppIcon(),
 		Description: "Uploads finished recordings to YouTube as private",
 		Services: []application.Service{
 			application.NewService(svc),
@@ -292,7 +306,7 @@ func main() {
 		Logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
 		Windows: application.WindowsOptions{DisableQuitOnLastWindowClosed: true},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID: "cinemoire.desktop.single-instance",
+			UniqueID: uninstall.SingleInstanceID,
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
 				if wizard.NeedsSetup(store, settingsPath) {
 					application.InvokeAsync(openWizard)
@@ -305,6 +319,9 @@ func main() {
 		// so the next start continues it.
 		OnShutdown: func() { core.Stop(); stopApp() },
 	})
+
+	// "-uninstall" from a second process asks this one to quit.
+	_ = uninstall.ListenQuit(func() { application.InvokeAsync(app.Quit) })
 
 	t := newTray(app, core, trayActions{
 		openQueue:    func() { application.InvokeAsync(openQueue) },

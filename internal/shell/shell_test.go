@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"image/color"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -237,14 +238,36 @@ func TestTrayIcon(t *testing.T) {
 		t.Fatalf("size %dx%d", w, h)
 	}
 	_, _, alphaAttn := decode(attn)
-	if alphaIdle(53, 53) != 0 {
-		t.Error("idle icon has a dot at the badge position")
+	if alphaIdle(53, 53) < 250 {
+		t.Error("idle icon has a hole at the badge position")
 	}
 	if alphaAttn(53, 53) < 250 {
 		t.Error("attention icon has no red dot")
 	}
+	if alphaAttn(38, 38) != 0 {
+		t.Error("attention dot has no transparent halo")
+	}
 	if alphaIdle(32, 32) < 250 {
 		t.Error("idle icon has no centre mark")
+	}
+	if alphaIdle(0, 0) != 0 || alphaIdle(63, 0) != 0 {
+		t.Error("idle icon corner is not transparent")
+	}
+	pix := func(b []byte, x, y int) color.NRGBA {
+		img, err := png.Decode(bytes.NewReader(b))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return color.NRGBAModel.Convert(img.At(x, y)).(color.NRGBA)
+	}
+	if c := pix(idle, 32, 32); c != (color.NRGBA{R: 0x8a, G: 0x1f, B: 0x2d, A: 0xff}) {
+		t.Errorf("idle centre is %+v, want the brand red", c)
+	}
+	if c := pix(attn, 53, 53); c.R <= 0xa0 {
+		t.Errorf("attention dot %+v is not brighter than the ring", c)
+	}
+	if up := pix(TrayIcon(IconUploading, 0, false), 32, 32); up != pix(idle, 32, 32) {
+		t.Errorf("uploading icon changes the dot: %+v", up)
 	}
 	if bytes.Equal(idle, attn) {
 		t.Error("idle and attention look the same")
