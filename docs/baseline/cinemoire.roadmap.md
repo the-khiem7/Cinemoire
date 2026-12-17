@@ -1,0 +1,79 @@
+---
+baseline_schema: "3.1.0"
+pack: "cinemoire"
+document: "roadmap"
+status: "active"
+updated: "2026-12-17"
+code_ref: "unknown"
+---
+
+# Cinemoire - Roadmap
+
+## Status
+
+| Phase | Scope | Depends on | Status |
+|---|---|---|---|
+| Phase 1 | Spike: restart-safe upload, idle RAM | - | planned |
+| Phase 2 | Core: watch, queue, private upload with date, Recycle Bin | Phase 1 | planned |
+| Phase 3 | Setup wizard (GCP project, OAuth) | Phase 2, sketch approved | planned |
+| Phase 4 | Tray, settings, notifications | Phase 2, sketch approved | planned |
+| Phase 5 | Packaging, single exe | Phase 3, Phase 4 | planned |
+
+## Phase 1: Spike
+
+Prove the two technical risks behind CNM-D4 (tech stack) in `cinemoire.hallucination.md`.
+
+- Upload a multi-GB test file as private with the resumable protocol, kill the process mid-upload, restart, and resume from the persisted session URI.
+- Measure idle RAM of a Wails v3 tray app with the window closed and the WebView released.
+
+Acceptance:
+- A killed upload resumes and finishes without re-sending already-acknowledged bytes; the resulting video is private.
+- Idle RAM is measured and recorded here, with the window closed.
+
+Verification gate: a real upload to a test YouTube channel, not a build or a mock.
+
+## Phase 2: Core
+
+The core feature, CNM-D1 (core scope), on the simplest setup: one folder, no obs-websocket.
+
+- Watch the recording folder; queue a file only after it is closed and, when remux is enabled, after the remuxed file is finished.
+- Upload with `privacyStatus = private` always set, `recordingDetails.recordingDate`, and the dated title (format pending CNM-Q3).
+- Persist the queue and session URIs so a restart resumes.
+- Poll processing status; move the file to the Recycle Bin once processed (CNM-D3).
+
+Acceptance:
+- A recording stopped in OBS is uploaded private with the correct recording date in the title and `recordingDate`.
+- The local file is in the Recycle Bin after processing succeeds, and never before.
+- A failed processing keeps the local file (pending CNM-Q2).
+
+Verification gate: an end-to-end run with a real OBS recording.
+
+## Phase 3: Setup wizard
+
+Blocked until the owner approves the wizard sketch (CNM-D6).
+
+- Steps open the right Google Cloud console pages, take the pasted client JSON, sign in, and store the refresh token in Windows Credential Manager.
+- Warn about "In production" consent status (7-day token expiry in Testing) and phone verification for videos over 15 minutes.
+
+Acceptance: a new user reaches a working sign-in from a fresh machine by following the wizard alone.
+
+## Phase 4: Tray and settings
+
+Blocked until the owner approves the queue window and tray menu sketches (CNM-D6).
+
+- Tray menu: queue, pause/resume, bandwidth limit, open settings, quit. Error notifications.
+- Settings: recording folder, optional obs-websocket (default pending CNM-Q1).
+
+## Phase 5: Packaging
+
+- One Windows executable, no installer prerequisite beyond WebView2.
+
+## Risks
+
+- Restart-safe resume is not provided by the Go client library and must be built (Phase 1).
+- Users leaving the OAuth consent screen in Testing get signed out after 7 days.
+- Daily quota of about 100 uploads per project.
+
+## Next action
+
+- Orchestrator: draw the three sketches (setup wizard, queue window, tray menu) for owner approval, and start Phase 1 in parallel since it has no UI.
