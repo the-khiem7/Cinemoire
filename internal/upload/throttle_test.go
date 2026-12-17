@@ -150,3 +150,43 @@ func TestOnRetryReportsNetworkOnly(t *testing.T) {
 		t.Fatalf("retry reports = %v, want one non-network", net)
 	}
 }
+
+func TestRetryNetworkHasNoLimit(t *testing.T) {
+	f := newFake(t)
+	var calls atomic.Int32
+	f.fail = nil
+	c := cfg(f, mkFile(t, 1000))
+	inner := c.Client.Transport
+	c.Client = &http.Client{Transport: roundFunc(func(r *http.Request) (*http.Response, error) {
+		if calls.Add(1) <= 30 {
+			return nil, errors.New("network is down")
+		}
+		return inner.RoundTrip(r)
+	})}
+	c.RetryNetwork = true
+	if _, err := run(t, c); err != nil {
+		t.Fatalf("err = %v", err)
+	}
+	// Without the option the same outage gives up.
+	calls.Store(0)
+	c.RetryNetwork = false
+	if _, err := run(t, c); err == nil {
+		t.Fatal("expected give-up without RetryNetwork")
+	}
+}
+
+type roundFunc func(*http.Request) (*http.Response, error)
+
+func (f roundFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestFileReadErrorIsNotNetwork(t *testing.T) {
+	boom := errors.New("disk gone")
+	fr := &fileReader{src: errReader{boom}}
+	if _, err := fr.Read(make([]byte, 4)); !errors.Is(err, boom) || !errors.Is(fr.err, boom) {
+		t.Fatalf("err = %v, kept = %v", err, fr.err)
+	}
+}
+
+type errReader struct{ err error }
+
+func (e errReader) Read([]byte) (int, error) { return 0, e.err }

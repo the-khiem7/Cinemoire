@@ -143,3 +143,18 @@ func (p *pacedReader) Read(b []byte) (int, error) {
 	}
 	return n, err
 }
+
+// fileReader remembers a read error of the local file, so it is not mistaken
+// for a network failure when the HTTP client reports it.
+type fileReader struct {
+	src io.Reader
+	err error
+}
+
+func (r *fileReader) Read(b []byte) (int, error) {
+	n, err := r.src.Read(b)
+	if err != nil && err != io.EOF && !errors.Is(err, context.Canceled) {
+		r.err = err
+	}
+	return n, err
+}

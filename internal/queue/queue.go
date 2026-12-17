@@ -32,8 +32,10 @@ var ErrNotFound = errors.New("queue: job not found")
 
 // Job is one recording to upload.
 type Job struct {
-	ID            string    `json:"id"`
-	Path          string    `json:"path"`
+	ID   string `json:"id"`
+	Path string `json:"path"`
+	// Size is the file size in bytes when the job was added; 0 when unknown.
+	Size          int64     `json:"size,omitempty"`
 	Title         string    `json:"title"`
 	RecordingDate time.Time `json:"recordingDate"`
 	State         State     `json:"state"`
@@ -101,7 +103,11 @@ func (q *Queue) Add(path, title string, recorded time.Time) (job Job, added bool
 		}
 	}
 	now := time.Now()
-	j := &Job{ID: newID(), Path: path, Title: title, RecordingDate: recorded,
+	var size int64
+	if fi, err := os.Stat(path); err == nil {
+		size = fi.Size()
+	}
+	j := &Job{ID: newID(), Path: path, Size: size, Title: title, RecordingDate: recorded,
 		State: Queued, CreatedAt: now, UpdatedAt: now}
 	q.jobs = append(q.jobs, j)
 	if err := q.save(); err != nil {
@@ -242,4 +248,16 @@ func newID() string {
 		panic(err)
 	}
 	return hex.EncodeToString(b)
+}
+
+// Unclaim puts a job taken by Next back to queued without counting the
+// attempt, and sets the note shown on the row. Use it when the attempt never
+// really started (signed out, daily quota).
+func (q *Queue) Unclaim(id, note string) error {
+	return q.update(id, func(j *Job) {
+		j.State, j.Error = Queued, note
+		if j.Attempts > 0 {
+			j.Attempts--
+		}
+	})
 }

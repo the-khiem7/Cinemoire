@@ -282,7 +282,7 @@ func TestSignedOutKeepsJobQueuedAndWaits(t *testing.T) {
 		t.Fatalf("status = %+v", st)
 	}
 	time.Sleep(100 * time.Millisecond) // it must not retry by itself
-	if j := e.Jobs()[0]; j.State != queue.Queued || j.Attempts != 1 {
+	if j := e.Jobs()[0]; j.State != queue.Queued || j.Attempts != 0 {
 		t.Fatalf("job retried while signed out: %s attempts %d", j.State, j.Attempts)
 	}
 	ns := notices.drain()
@@ -547,5 +547,89 @@ func TestStatusSummary(t *testing.T) {
 	}
 	if err := e.Remove("nope"); !errors.Is(err, queue.ErrNotFound) {
 		t.Fatalf("Remove unknown = %v", err)
+	}
+}
+
+func dropper(n int32, drops *atomic.Int32) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			if drops.Add(1) <= n {
+				panic(http.ErrAbortHandler) // cut the connection
+			}
+			next.ServeHTTP(w, req)
+		})
+	}
+}
+
+func TestLongOutageNeverFailsJob(t *testing.T) {
+	var drops atomic.Int32
+	r := newRigWrap(t, dropper(40, &drops)) // far more than the 8 retries of a normal backoff
+	r.fetcher.set("processed", "")
+	r.cfg.ChunkSize = 256 * kb
+	p := r.bigFile("a.mkv", 512*kb)
+	e, _, _ := r.start()
+	notices := watchNotices(t, e)
+	evs, unsub := e.Subscribe()
+	defer unsub()
+	job, _, _ := e.Add(p)
+	waitState(t, e, job.ID, queue.Done)
+	if drops.Load() <= 40 {
+		t.Fatalf("outage ended early: %d requests", drops.Load())
+	}
+	conds := 0
+	for len(evs) > 0 {
+		ev := <-evs
+		if ev.Job.State == queue.Failed {
+			t.Fatalf("job failed during an outage: %+v", ev.Job)
+		}
+		if ev.Condition == CondNetwork {
+			conds++
+		}
+	}
+	if conds != 1 {
+		t.Errorf("network events = %d, want 1", conds)
+	}
+	if ns := notices.drain(); len(ns) != 1 || ns[0].Text != TextNetworkLost {
+		t.Fatalf("notices = %+v", ns)
+	}
+	if ss := r.srv.Snapshot(); len(ss) != 1 || !ss[0].Done {
+		t.Fatalf("sessions = %+v", ss)
+	}
+}
+
+func TestPauseDuringOutageIsNotHeldByBackoff(t *testing.T) {
+	var drops atomic.Int32
+	r := newRigWrap(t, dropper(1<<30, &drops)) // the network never returns
+	r.cfg.Sleep = nil
+	r.cfg.Backoff.Initial = time.Hour // a real, very long wait
+	r.cfg.Backoff.Max = time.Hour
+	e, _, _ := r.start()
+	job, _, _ := e.Add(r.file("a.mkv"))
+	waitFor(t, "first drop", func() bool { return drops.Load() >= 1 })
+	time.Sleep(50 * time.Millisecond)
+	if j := e.Jobs()[0]; j.State != queue.Uploading {
+		t.Fatalf("job = %s during outage", j.State)
+	}
+	e.Pause()
+	waitState(t, e, job.ID, queue.Paused)
+}
+
+func TestQuotaAndSignedOutDoNotCountAttempts(t *testing.T) {
+	var reason atomic.Value
+	var hits atomic.Int32
+	reason.Store("quotaExceeded")
+	r := newRigWrap(t, quotaWrap(&reason, &hits))
+	r.fetcher.set("processed", "")
+	r.cfg.QuotaWait = 30 * time.Millisecond
+	e, _, _ := r.start()
+	job, _, _ := e.Add(r.file("a.mkv"))
+	waitFor(t, "four quota hits", func() bool { return hits.Load() >= 4 })
+	if j := e.Jobs()[0]; j.Attempts > 1 {
+		t.Fatalf("attempts grew on quota retries: %d", j.Attempts)
+	}
+	reason.Store("")
+	j := waitState(t, e, job.ID, queue.Done)
+	if j.Attempts != 1 {
+		t.Fatalf("attempts after success = %d, want 1", j.Attempts)
 	}
 }

@@ -90,6 +90,7 @@ type Engine struct {
 
 	mu          sync.Mutex
 	paused      bool
+	pauseEvt    chan struct{} // closed (and replaced) by every Pause
 	signedOut   bool
 	quotaUntil  time.Time
 	quotaNoted  bool // the quota notice for this episode was sent
@@ -124,7 +125,7 @@ func New(cfg Config) (*Engine, error) {
 	}
 	return &Engine{
 		cfg: cfg, q: q, lim: upload.NewLimiter(cfg.BandwidthLimit),
-		wake: make(chan struct{}, 1), subs: map[int]chan Event{}, noticeSubs: map[int]chan Notice{},
+		wake: make(chan struct{}, 1), pauseEvt: make(chan struct{}), subs: map[int]chan Event{}, noticeSubs: map[int]chan Notice{},
 	}, nil
 }
 
@@ -145,7 +146,33 @@ func (e *Engine) BandwidthLimit() int64 { return e.lim.Rate() }
 func (e *Engine) Pause() {
 	e.mu.Lock()
 	e.paused = true
+	close(e.pauseEvt)
+	e.pauseEvt = make(chan struct{})
 	e.mu.Unlock()
+}
+
+// maxNetworkBackoff caps the wait between retries while the network is down.
+const maxNetworkBackoff = 5 * time.Minute
+
+// sleepUnlessPaused waits d, but returns early when ctx ends or Pause is called,
+// so a pause is not held up by a long backoff.
+func (e *Engine) sleepUnlessPaused(ctx context.Context, d time.Duration) error {
+	e.mu.Lock()
+	evt, paused := e.pauseEvt, e.paused
+	e.mu.Unlock()
+	if paused {
+		return nil
+	}
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-evt:
+		return nil
+	case <-t.C:
+		return nil
+	}
 }
 
 // Resume lets the engine take jobs again. Paused jobs go back to queued and
@@ -492,6 +519,14 @@ func (e *Engine) runJob(ctx context.Context, j queue.Job) {
 		e.mu.Unlock()
 	}()
 
+	bo := e.cfg.Backoff
+	if bo.Max == 0 {
+		bo.Max = maxNetworkBackoff
+	}
+	sleep := e.cfg.Sleep
+	if sleep == nil {
+		sleep = e.sleepUnlessPaused
+	}
 	u, err := upload.New(upload.Config{
 		FilePath:  j.Path,
 		StatePath: statePath,
@@ -499,8 +534,8 @@ func (e *Engine) runJob(ctx context.Context, j queue.Job) {
 		Client:    e.client(),
 		BaseURL:   e.cfg.BaseURL,
 		ChunkSize: e.cfg.ChunkSize,
-		Backoff:   e.cfg.Backoff,
-		Sleep:     e.cfg.Sleep,
+		Backoff:   bo,
+		Sleep:     sleep,
 		Limiter:   e.lim,
 		OnWire: func(n int) {
 			m.add(e.cfg.Now(), int64(n))
@@ -519,8 +554,9 @@ func (e *Engine) runJob(ctx context.Context, j queue.Job) {
 			e.mu.Unlock()
 			emitProgress(tot, true)
 		},
-		ShouldPause: e.Paused,
-		Permanent:   func(err error) bool { return errors.Is(err, auth.ErrSignedOut) },
+		ShouldPause:  e.Paused,
+		RetryNetwork: true,
+		Permanent:    func(err error) bool { return errors.Is(err, auth.ErrSignedOut) },
 		OnRetry: func(cause error, network bool) {
 			if !network {
 				return
@@ -551,10 +587,10 @@ func (e *Engine) runJob(ctx context.Context, j queue.Job) {
 				e.poke()
 			}
 		case errors.Is(err, auth.ErrSignedOut):
-			e.set(j.ID, queue.Queued, "", "signed out")
+			e.unclaim(j.ID, "signed out")
 			e.signOut(j.ID)
 		case errors.Is(err, upload.ErrQuota):
-			e.set(j.ID, queue.Queued, "", "daily upload quota reached")
+			e.unclaim(j.ID, "daily upload quota reached")
 			e.quotaReached(j.ID)
 		default:
 			e.fail(j.ID, "upload: "+err.Error())
@@ -567,6 +603,13 @@ func (e *Engine) runJob(ctx context.Context, j queue.Job) {
 	e.set(j.ID, queue.Processing, res.VideoID, "")
 	j.VideoID = res.VideoID
 	e.process(ctx, j)
+}
+
+// unclaim puts a job back to queued without counting the attempt.
+func (e *Engine) unclaim(id, note string) {
+	if err := e.q.Unclaim(id, note); err == nil {
+		e.emitID(id, 0, 0, 0, "")
+	}
 }
 
 // signOut puts the engine in the signed-out state, once per sign-out. The

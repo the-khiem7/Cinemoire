@@ -75,6 +75,11 @@ type Config struct {
 	// Permanent, if set, marks a request error that must not be retried, such
 	// as a signed-out error from the HTTP client. Run returns it unchanged.
 	Permanent func(error) bool
+	// RetryNetwork, if true, retries network-level failures (no HTTP response)
+	// without limit, using the backoff capped at Backoff.Max, until the
+	// network returns or ctx ends. Other transient failures still stop after
+	// Backoff.MaxRetries.
+	RetryNetwork bool
 	// OnRetry, if set, is called before each wait caused by a transient
 	// failure. network is true when no HTTP response arrived at all.
 	OnRetry func(cause error, network bool)
@@ -244,12 +249,13 @@ func (u *Uploader) saveState(st *State) error {
 // wait counts a consecutive failure and sleeps with exponential backoff.
 func (u *Uploader) wait(ctx context.Context, fails *int, cause error) error {
 	*fails++
-	if *fails > u.cfg.Backoff.MaxRetries {
+	var te transientError
+	network := errors.As(cause, &te) && te.network
+	if *fails > u.cfg.Backoff.MaxRetries && !(network && u.cfg.RetryNetwork) {
 		return fmt.Errorf("upload: giving up after %d retries: %w", *fails-1, cause)
 	}
 	if u.cfg.OnRetry != nil {
-		var te transientError
-		u.cfg.OnRetry(cause, errors.As(cause, &te) && te.network)
+		u.cfg.OnRetry(cause, network)
 	}
 	d := u.cfg.Backoff.Initial << (*fails - 1)
 	if d <= 0 || d > u.cfg.Backoff.Max {
@@ -261,6 +267,9 @@ func (u *Uploader) wait(ctx context.Context, fails *int, cause error) error {
 func (u *Uploader) startWithRetry(ctx context.Context, size int64) (string, error) {
 	fails := 0
 	for {
+		if u.cfg.ShouldPause != nil && u.cfg.ShouldPause() {
+			return "", ErrPaused
+		}
 		uri, err := u.start(ctx, size)
 		if err == nil {
 			return uri, nil
@@ -434,13 +443,19 @@ func (u *Uploader) sendChunk(ctx context.Context, f *os.File, st *State, off int
 	if u.cfg.Limiter != nil || u.cfg.OnWire != nil {
 		body = &pacedReader{ctx: ctx, src: body, lim: u.cfg.Limiter, onWire: u.cfg.OnWire}
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, st.SessionURI, body)
+	fr := &fileReader{src: body}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPut, st.SessionURI, fr)
 	if err != nil {
 		return reply{}, err
 	}
 	req.ContentLength = n
 	req.Header.Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", off, off+n-1, st.Size))
-	return u.do(ctx, "chunk", req, st.Size)
+	r, err := u.do(ctx, "chunk", req, st.Size)
+	if err != nil && fr.err != nil && ctx.Err() == nil {
+		// The failure came from reading the local file, not from the network.
+		return reply{}, fmt.Errorf("upload: reading %s: %w", u.cfg.FilePath, fr.err)
+	}
+	return r, err
 }
 
 // transfer drives the session to completion and returns the video ID.
