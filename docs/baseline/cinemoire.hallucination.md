@@ -110,9 +110,9 @@ code_ref: "unknown"
 - Why: showing the email needs one more permission; the app asks only for YouTube upload and read access [agent].
 ### CNM-D11: Settings window sketch
 
-- Decision: the Settings window follows docs/sketches/settings-sketch.html (540 px wide, one row per setting, no Save button, changes apply at once). The four-row version is approved; the Bandwidth limit row repeated in Settings (in addition to the tray menu) is in the updated sketch, which needs the owner's approval before that row is built. Recorded 2026-12-18.
+- Decision: the Settings window follows docs/sketches/settings-sketch.html (540 px wide, one row per setting, no Save button, changes apply at once). The five-row version, with the Bandwidth limit row repeated in Settings in addition to the tray menu (window 540 x 580), is approved. Recorded 2026-12-18.
 - Owner's words (verbatim, from the butler's item): "Duyệt" for the Settings sketch; "Lặp lại trong Settings" for the question whether the bandwidth limit is also shown in Settings.
-- Open: owner approval of the updated sketch with the Bandwidth limit row.
+- Owner's words (verbatim, from the butler's item) on the updated five-row sketch: "Duyệt".
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
 - Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.
