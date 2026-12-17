@@ -1,0 +1,3 @@
+# Cinémoire
+
+Cinémoire is a small Windows tray app that uploads your finished screen recordings to your own YouTube channel as private videos, keeps the recording date in the title and the video details, and moves the local file to the Recycle Bin once YouTube has processed it. It runs on Windows 10 or 11 with WebView2 (built into Windows 11), and a setup wizard guides you through your own Google Cloud project and sign-in. Download it from the [releases page](https://github.com/the-khiem7/Cinemoire/releases/latest), and remove it at any time with `Cinemoire.exe -uninstall`, which leaves your recordings and videos untouched.
