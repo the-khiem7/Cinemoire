@@ -62,6 +62,22 @@ type Config struct {
 	OnProgress func(sent, total int64)
 	// Sleep replaces the wait between retries (for tests). It must honor ctx.
 	Sleep func(ctx context.Context, d time.Duration) error
+
+	// Limiter caps the speed of chunk bodies. Nil means no limit.
+	Limiter *Limiter
+	// OnWire, if set, is called with the size of every body piece handed to the
+	// network (not yet acknowledged by the server). Use it for live speed.
+	OnWire func(n int)
+	// ShouldPause, if set, is asked before every request. When it returns true
+	// Run stops with ErrPaused; the offset acknowledged so far is already in
+	// the state file.
+	ShouldPause func() bool
+	// Permanent, if set, marks a request error that must not be retried, such
+	// as a signed-out error from the HTTP client. Run returns it unchanged.
+	Permanent func(error) bool
+	// OnRetry, if set, is called before each wait caused by a transient
+	// failure. network is true when no HTTP response arrived at all.
+	OnRetry func(cause error, network bool)
 }
 
 // Result is returned when the upload completes.
@@ -133,7 +149,10 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 }
 
 // transientError marks a failure worth retrying.
-type transientError struct{ err error }
+type transientError struct {
+	err     error
+	network bool // no HTTP response arrived
+}
 
 func (e transientError) Error() string { return e.err.Error() }
 func (e transientError) Unwrap() error { return e.err }
@@ -228,6 +247,10 @@ func (u *Uploader) wait(ctx context.Context, fails *int, cause error) error {
 	if *fails > u.cfg.Backoff.MaxRetries {
 		return fmt.Errorf("upload: giving up after %d retries: %w", *fails-1, cause)
 	}
+	if u.cfg.OnRetry != nil {
+		var te transientError
+		u.cfg.OnRetry(cause, errors.As(cause, &te) && te.network)
+	}
 	d := u.cfg.Backoff.Initial << (*fails - 1)
 	if d <= 0 || d > u.cfg.Backoff.Max {
 		d = u.cfg.Backoff.Max
@@ -313,13 +336,21 @@ func (u *Uploader) netErr(ctx context.Context, err error) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
-	return transientError{err}
+	if u.cfg.Permanent != nil && u.cfg.Permanent(err) {
+		return err
+	}
+	return transientError{err: err, network: true}
 }
 
 func statusErr(op string, code int, body []byte) error {
 	e := fmt.Errorf("upload: %s: HTTP %d: %s", op, code, strings.TrimSpace(string(truncate(body, 300))))
+	if code == http.StatusForbidden {
+		if r := quotaReason(body); r != "" {
+			return &QuotaError{Reason: r, Detail: strings.TrimSpace(string(truncate(body, 300)))}
+		}
+	}
 	if code >= 500 || code == http.StatusTooManyRequests || code == http.StatusRequestTimeout {
-		return transientError{e}
+		return transientError{err: e}
 	}
 	return e
 }
@@ -399,7 +430,11 @@ func (u *Uploader) sendChunk(ctx context.Context, f *os.File, st *State, off int
 	if rem := st.Size - off; rem < n {
 		n = rem
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, st.SessionURI, io.NewSectionReader(f, off, n))
+	var body io.Reader = io.NewSectionReader(f, off, n)
+	if u.cfg.Limiter != nil || u.cfg.OnWire != nil {
+		body = &pacedReader{ctx: ctx, src: body, lim: u.cfg.Limiter, onWire: u.cfg.OnWire}
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPut, st.SessionURI, body)
 	if err != nil {
 		return reply{}, err
 	}
@@ -417,6 +452,9 @@ func (u *Uploader) transfer(ctx context.Context, f *os.File, st *State) (string,
 	for {
 		if err := ctx.Err(); err != nil {
 			return "", err
+		}
+		if u.cfg.ShouldPause != nil && u.cfg.ShouldPause() {
+			return "", ErrPaused
 		}
 		var r reply
 		var err error

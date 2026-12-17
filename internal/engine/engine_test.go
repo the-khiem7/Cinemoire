@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -57,11 +58,18 @@ type rig struct {
 	recycleSawProcessed atomic.Bool
 }
 
-func newRig(t *testing.T) *rig {
+func newRig(t *testing.T) *rig { return newRigWrap(t, nil) }
+
+// newRigWrap is newRig with a handler placed in front of the fake server.
+func newRigWrap(t *testing.T, wrap func(http.Handler) http.Handler) *rig {
 	t.Helper()
 	dir := t.TempDir()
 	srv := fakeyt.New("")
-	ts := httptest.NewServer(srv)
+	var h http.Handler = srv
+	if wrap != nil {
+		h = wrap(srv)
+	}
+	ts := httptest.NewServer(h)
 	t.Cleanup(ts.Close)
 	srv.SetBase(ts.URL)
 	r := &rig{t: t, dir: dir, fetcher: &fakeFetcher{}, srv: srv}
