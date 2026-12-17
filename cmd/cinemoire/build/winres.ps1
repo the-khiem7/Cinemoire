@@ -9,8 +9,8 @@
 
 $ErrorActionPreference = 'Stop'
 
-# Set once the owner has typed the author name; used for CompanyName and LegalCopyright.
-$Author  = 'AUTHOR-PLACEHOLDER'
+# The author name, as typed by the owner; used for CompanyName and LegalCopyright.
+$Author  = 'the-khiem7'
 $Version = '0.1.0'
 $Product = "Cin$([char]0xE9)moire" # Cinémoire
 
