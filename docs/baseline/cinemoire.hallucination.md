@@ -27,6 +27,9 @@ code_ref: "unknown"
 | CNM-D9 | Start with Windows, on by default | closed | CNM-D1 |
 | CNM-D10 | Sign-in step shows the YouTube channel title | closed | CNM-D6 |
 | CNM-D11 | Settings window sketch | closed | CNM-D6, CNM-D9 |
+| CNM-D12 | Tray menu keeps a status line | closed | CNM-D6 |
+| CNM-D13 | Server errors give up after 8 retries | closed | CNM-D3 |
+| CNM-D14 | No test writes to the owner's real profile | closed | - |
 | CNM-Q4 | Wizard step 3 wording for the Testing path | closed | CNM-D7, CNM-D6 |
 
 ## Closed decisions
@@ -113,6 +116,21 @@ code_ref: "unknown"
 - Decision: the Settings window follows docs/sketches/settings-sketch.html (540 px wide, one row per setting, no Save button, changes apply at once). The five-row version, with the Bandwidth limit row repeated in Settings in addition to the tray menu (window 540 x 580), is approved. Recorded 2026-12-18.
 - Owner's words (verbatim, from the butler's item): "Duyệt" for the Settings sketch; "Lặp lại trong Settings" for the question whether the bandwidth limit is also shown in Settings.
 - Owner's words (verbatim, from the butler's item) on the updated five-row sketch: "Duyệt".
+### CNM-D12: Tray menu keeps a status line
+
+- Decision: the tray menu keeps a disabled status line at the top (for example "Cinémoire idle / 1 uploading"), as drawn in the tray sketch's menu picture. This amends the tray sketch's acceptance line "Menu entries: Open queue, Pause/Resume, Bandwidth limit, Settings, Set up again, Quit. Nothing else.": the status line is allowed in addition to those six entries. Closed 2026-12-18.
+- Owner's words (verbatim option picked on the butler's item 43), on the tray menu status line: "Giữ".
+
+### CNM-D13: Server errors give up after 8 retries
+
+- Decision: a lost network connection retries without limit (the sketch's toast says "Will retry automatically."), but an outage of server errors (HTTP 5xx or 429) still gives up after 8 retries and the job becomes Failed with Retry. Closed 2026-12-18.
+- Owner's words (verbatim option picked on the butler's item 43), question whether 5xx or 429 should also retry without limit: "Không, bỏ sau 8 lần".
+
+### CNM-D14: No test writes to the owner's real profile
+
+- Decision: automated tests write nothing to the owner's real profile. They use the in-memory credential store and fakes only. Tests that touch the real Windows Credential Manager or the real Recycle Bin live behind the build tag `realmachine` and run by hand only after a per-run yes from the owner, with backup and rollback. Any agent check that writes to Windows Credential Manager, HKCU registry keys, Windows settings, the clipboard, or makes real network calls needs the same per-run yes. Closed 2026-12-18.
+- Owner's words (verbatim option picked on the butler's item 43): "Không, chỉ kho trong bộ nhớ, kiểm kho Windows bằng tay khi có yes".
+- The general rule (writes to the real profile need a per-run yes, with backup and rollback, even for a test) came from the butler's reminder, not from the owner's verbatim words.
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
 - Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.
