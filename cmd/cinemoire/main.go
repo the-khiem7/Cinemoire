@@ -344,6 +344,8 @@ func main() {
 	})
 	if *showWizard || setup {
 		application.InvokeAsync(openWizard)
+	} else if testOpen() == "settings" {
+		application.InvokeAsync(openSettings)
 	}
 
 	if err := app.Run(); err != nil && !errors.Is(err, context.Canceled) {
