@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cinémoire - UI sketches for approval</title>
+<style>
+:root{--bg:#f6f5f2;--ink:#1c1c1e;--mute:#7a7a80;--line:#d9d7d1;--card:#fff;--acc:#8a1f2d;--ok:#2f7d5b;--warn:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif;padding:40px}
+h1{font-weight:600;letter-spacing:.2px;margin:0 0 4px}h2{font-weight:600;margin:48px 0 4px}p.s{color:var(--mute);margin:0 0 16px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.win{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.08);overflow:hidden}
+.tb{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12px}
+.bd{padding:22px}.ft{display:flex;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--line);background:#fbfaf8}
+.btn{border:1px solid var(--line);border-radius:8px;padding:6px 14px;background:#fff}.btn.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dots{display:flex;gap:6px;margin-bottom:16px}.dots i{width:22px;height:3px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--acc)}
+.box{border:1px dashed var(--line);border-radius:8px;padding:10px;color:var(--mute);margin:10px 0}
+h3{margin:0 0 6px;font-size:18px;font-weight:600}.mute{color:var(--mute)}
+.note{background:#fff7e6;border:1px solid #ecd9a8;border-radius:8px;padding:8px 10px;margin:10px 0;font-size:13px}
+table{width:100%;border-collapse:collapse}td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;width:140px}.bar b{display:block;height:100%;background:var(--acc)}
+.tag{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line)}.ok{color:var(--ok)}.er{color:var(--acc)}.wt{color:var(--warn)}
+.menu{width:270px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.12);padding:6px}
+.menu div{padding:7px 12px;border-radius:6px;display:flex;justify-content:space-between}.menu div:hover{background:#f0eee9}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.ac{max-width:760px;color:var(--ink)}.ac li{margin:2px 0}
+.tray{display:inline-flex;gap:8px;background:#222;color:#ddd;padding:6px 12px;border-radius:6px;font-size:12px;margin-bottom:8px}
+</style></head><body>
+<h1>Cinémoire - UI sketches</h1>
+<p class="s">Wireframes for owner approval. No UI code starts until each is approved. Look: warm off-white, ink text, one deep-red accent, thin lines, generous space.</p>
+
+<h2>1. Setup wizard (6 steps, one fixed-size window)</h2>
+<p class="s">Opens on first run and from Settings. Back and Next at the bottom. Dots show progress.</p>
+<div class="row">
+ <div class="win" style="width:340px"><div class="tb"><span>Cinémoire setup</span><span>1 / 6</span></div><div class="bd">
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h3>Welcome</h3><p class="mute">Cinémoire uploads finished recordings to your YouTube as private, keeps the recording date, then moves the local file to the Recycle Bin.</p>
+  <div class="box">You use your own Google project. It takes about 5 minutes, once.</div></div>
+  <div class="ft"><span></span><span class="btn p">Start</span></div></div>
+ <div class="win" style="width:340px"><div class="tb"><span>Cinémoire setup</span><span>2 / 6</span></div><div class="bd">
+  <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <h3>Create a Google project</h3><p class="mute">Open the page, create a project, enable YouTube Data API v3.</p>
+  <div class="box">[ Open Google Cloud Console ]</div><div class="box">[ Enable YouTube Data API ]</div>
+  <div class="note">Videos over 15 min need a phone-verified YouTube account.</div></div>
+  <div class="ft"><span class="btn">Back</span><span class="btn p">Next</span></div></div>
+ <div class="win" style="width:340px"><div class="tb"><span>Cinémoire setup</span><span>3 / 6</span></div><div class="bd">
+  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+  <h3>Consent screen</h3><p class="mute">Set publishing status to <b>In production</b>.</p>
+  <div class="box">[ Open consent screen page ]</div>
+  <div class="note">In "Testing", Google signs you out every 7 days.</div>
+  <label><input type="checkbox"> I set it to In production</label></div>
+  <div class="ft"><span class="btn">Back</span><span class="btn p">Next</span></div></div>
+ <div class="win" style="width:340px"><div class="tb"><span>Cinémoire setup</span><span>4 / 6</span></div><div class="bd">
+  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+  <h3>Add your client</h3><p class="mute">Create a Desktop OAuth client, download the JSON, paste it or drop the file here.</p>
+  <div class="box" style="height:90px">{ "installed": { ... } }</div><span class="tag ok">JSON looks valid</span></div>
+  <div class="ft"><span class="btn">Back</span><span class="btn p">Next</span></div></div>
+ <div class="win" style="width:340px"><div class="tb"><span>Cinémoire setup</span><span>5 / 6</span></div><div class="bd">
+  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+  <h3>Sign in</h3><p class="mute">Your browser opens. Choose the YouTube account and allow upload access.</p>
+  <div class="box">[ Sign in with Google ]</div><span class="tag ok">Signed in as name@example.com</span>
+  <p class="mute" style="font-size:12px">The token is kept in Windows Credential Manager.</p></div>
+  <div class="ft"><span class="btn">Back</span><span class="btn p">Next</span></div></div>
+ <div class="win" style="width:340px"><div class="tb"><span>Cinémoire setup</span><span>6 / 6</span></div><div class="bd">
+  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <h3>Recording folder</h3><p class="mute">Where OBS saves recordings.</p>
+  <div class="box">D:\Recordings &nbsp; [ Browse ]</div>
+  <p class="mute" style="font-size:12px">Uploads are always private. Local files go to the Recycle Bin only after YouTube finishes processing.</p></div>
+  <div class="ft"><span class="btn">Back</span><span class="btn p">Finish</span></div></div>
+</div>
+<div class="ac"><b>Acceptance</b><ol>
+<li>A new user reaches a signed-in state by following only the screens.</li>
+<li>Next stays disabled until the step's check passes (valid JSON, signed in, folder exists).</li>
+<li>Steps 2-3 show the 15-minute phone-verification and 7-day Testing warnings.</li>
+<li>No secret appears on screen after step 4; the token goes to Credential Manager only.</li>
+<li>Closing mid-way and reopening resumes at the same step.</li>
+<li>Window size fixed, keyboard-operable, text readable at 125% scaling.</li></ol></div>
+
+<h2>2. Queue window (720 x 460 px)</h2>
+<p class="s">Opened from the tray. A list, newest first. Closing it releases the WebView; the app keeps running in the tray.</p>
+<div class="win" style="width:720px"><div class="tb"><span>Cinémoire - Queue</span><span>Paused: no &nbsp;|&nbsp; Limit: none</span></div><div class="bd" style="padding:8px 22px">
+<table>
+<tr><td><b>2026-12-18 14-03 - Session</b><br><span class="mute">D:\Recordings\2026-12-18 14-03-11.mkv - 3.4 GB</span></td><td><div class="bar"><b style="width:62%"></b></div><span class="mute">62% - 18 MB/s</span></td><td><span class="tag">Uploading</span></td><td class="mute">Pause</td></tr>
+<tr><td><b>2026-12-18 11-20 - Session</b><br><span class="mute">1.1 GB</span></td><td class="mute">YouTube is processing</td><td><span class="tag wt">Processing</span></td><td></td></tr>
+<tr><td><b>2026-12-17 22-40 - Session</b><br><span class="mute">860 MB</span></td><td class="mute">Moved to Recycle Bin</td><td><span class="tag ok">Done</span></td><td class="mute">Open on YouTube</td></tr>
+<tr><td><b>2026-12-17 18-05 - Session</b><br><span class="mute">2.0 GB</span></td><td class="mute">Processing failed. Local file kept.</td><td><span class="tag er">Failed</span></td><td class="mute">Retry</td></tr>
+<tr><td><b>2026-12-18 14-40 - Session</b><br><span class="mute">540 MB</span></td><td class="mute">Waiting for file to finish</td><td><span class="tag">Queued</span></td><td class="mute">Remove</td></tr>
+</table></div>
+<div class="ft"><span class="mute">1 uploading - 1 processing - 1 failed</span><span class="btn">Pause all</span></div></div>
+<div class="ac"><b>Acceptance</b><ol>
+<li>Each row shows title, file name, size, state, and progress with speed while uploading.</li>
+<li>States: Queued, Uploading, Processing, Done, Failed, Paused. Failed rows show the reason and a Retry action.</li>
+<li>The list updates live without a refresh and survives an app restart with the same rows.</li>
+<li>Done rows say the file went to the Recycle Bin and link to the video.</li>
+<li>Empty state: one line, "Nothing to upload. Recordings in your folder appear here."</li>
+<li>Closing the window leaves uploads running.</li></ol></div>
+
+<h2>3. Tray menu</h2>
+<p class="s">Left click opens the queue. Right click shows the menu. The icon shows a small dot: none = idle, red = needs attention, animated ring = uploading.</p>
+<div class="row"><div><div class="tray">Cinémoire - 1 uploading (62%)</div>
+<div class="menu">
+<div><b>Cinémoire</b><span class="mute">idle / 1 uploading</span></div><hr>
+<div>Open queue<span class="mute">1 active</span></div>
+<div>Pause uploads<span class="mute"></span></div>
+<div>Bandwidth limit<span class="mute">None &#9656;</span></div><hr>
+<div>Settings...</div><div>Set up Google again...</div><hr>
+<div>Quit</div></div></div>
+<div class="menu" style="width:230px"><div class="mute">Bandwidth submenu</div><hr><div>No limit &#10003;</div><div>2 MB/s</div><div>5 MB/s</div><div>10 MB/s</div><div>Custom...</div></div>
+<div class="win" style="width:300px"><div class="bd" style="padding:14px"><b>Cinémoire</b><br>Upload failed: network lost. Will retry automatically.<br><span class="mute">Notification (Windows toast). Others: processing failed (file kept), signed out, daily quota reached.</span></div></div></div>
+<div class="ac"><b>Acceptance</b><ol>
+<li>Menu entries: Open queue, Pause/Resume, Bandwidth limit, Settings, Set up again, Quit. Nothing else.</li>
+<li>Pause stops uploads at the next chunk and the label becomes Resume.</li>
+<li>Quit while uploading asks once; the next start resumes the upload.</li>
+<li>Toasts only for: failure, processing failed, signed out, quota reached.</li>
+<li>Idle: no window, no WebView process alive.</li></ol></div>
+</body></html>
+
