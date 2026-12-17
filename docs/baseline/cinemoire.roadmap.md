@@ -68,6 +68,13 @@ Blocked until the owner approves the queue window and tray menu sketches (CNM-D6
 
 - One Windows executable, no installer prerequisite beyond WebView2.
 
+### Phase 1 results (2026-12-18)
+
+- Resume: killed upload resumes the same session with 0 bytes re-sent (local fake server, 200 MB, 4 kill scenarios); real-channel gate still open.
+- Idle RAM, Wails v3.1.0, Go 1.26.1, exe 12.0 MB: window never opened, main process 3.6 MB private working set, 48.6 MB commit, no WebView2 child. After open then close: 5.4 MB private working set, 51.1 MB commit, no WebView2 child. Window open: 6 children, 69 MB private working set.
+- Wails needs DisableQuitOnLastWindowClosed; closing destroys the window and releases the WebView.
+- Not verified: a real tray-menu click.
+
 ## Risks
 
 - Restart-safe resume is not provided by the Go client library and must be built (Phase 1).
