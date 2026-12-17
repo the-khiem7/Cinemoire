@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cinémoire - Settings sketch for approval</title>
+<style>
+:root{--bg:#f6f5f2;--ink:#1c1c1e;--mute:#7a7a80;--line:#d9d7d1;--card:#fff;--acc:#8a1f2d;--ok:#2f7d5b;--warn:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif;padding:40px}
+h1{font-weight:600;letter-spacing:.2px;margin:0 0 4px}h2{font-weight:600;margin:48px 0 4px}p.s{color:var(--mute);margin:0 0 16px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.win{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.08);overflow:hidden}
+.tb{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12px}
+.bd{padding:22px}.ft{display:flex;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--line);background:#fbfaf8}
+.btn{border:1px solid var(--line);border-radius:8px;padding:6px 14px;background:#fff}.btn.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dots{display:flex;gap:6px;margin-bottom:16px}.dots i{width:22px;height:3px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--acc)}
+.box{border:1px dashed var(--line);border-radius:8px;padding:10px;color:var(--mute);margin:10px 0}
+h3{margin:0 0 6px;font-size:18px;font-weight:600}.mute{color:var(--mute)}
+.note{background:#fff7e6;border:1px solid #ecd9a8;border-radius:8px;padding:8px 10px;margin:10px 0;font-size:13px}
+table{width:100%;border-collapse:collapse}td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;width:140px}.bar b{display:block;height:100%;background:var(--acc)}
+.tag{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line)}.ok{color:var(--ok)}.er{color:var(--acc)}.wt{color:var(--warn)}
+.menu{width:270px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.12);padding:6px}
+.menu div{padding:7px 12px;border-radius:6px;display:flex;justify-content:space-between}.menu div:hover{background:#f0eee9}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.ac{max-width:760px;color:var(--ink)}.ac li{margin:2px 0}
+.tray{display:inline-flex;gap:8px;background:#222;color:#ddd;padding:6px 12px;border-radius:6px;font-size:12px;margin-bottom:8px}
+.sw{display:inline-block;width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;vertical-align:middle}.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:#fff}.sw.on{background:var(--acc)}.sw.on::after{left:16px}.set{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.set:last-child{border-bottom:0}.set small{display:block;color:var(--mute);font-size:12px}</style>
+</head><body>
+<h1>Cinémoire - Settings sketch</h1>
+<p class="s">Wireframe for owner approval (CNM-D6). No Settings code starts until it is approved. Same look as the other sketches.</p>
+<h2>4. Settings window (540 x 520 px)</h2>
+<p class="s">Opened from the tray menu entry Settings. Created on demand, destroyed on close. Changes apply at once; there is no Save button.</p>
+<div class="row">
+ <div class="win" style="width:540px"><div class="tb"><span>Cinémoire - Settings</span><span></span></div><div class="bd" style="padding:8px 22px 14px">
+  <div class="set"><div>Recording folder<small>Where OBS saves recordings. New files here are uploaded.</small></div><div class="box" style="margin:0">D:\Recordings &nbsp; [ Change ]</div></div>
+  <div class="set"><div>Start with Windows<small>Starts Cinémoire in the tray when you sign in to Windows.</small></div><span class="sw on"></span></div>
+  <div class="set"><div>OBS connection (obs-websocket)<small>Off. Folder watching already detects finished recordings.</small></div><span class="sw"></span></div>
+  <div class="set"><div>Google account<small>Signed in as the channel name.</small></div><span class="btn">Set up again</span></div>
+  <div class="note" style="margin-top:12px">If the consent screen is in Testing, Google signs you out every 7 days. The app then shows "signed out" and asks you to sign in again.</div>
+ </div><div class="ft"><span class="mute">Version 0.1</span><span class="btn p">Close</span></div></div>
+</div>
+<h2>Acceptance</h2>
+<ul class="ac">
+<li>Rows: Recording folder, Start with Windows, OBS connection, Google account. Nothing else.</li>
+<li>Recording folder shows the current path; Change opens a folder picker; a folder that does not exist is refused with one line of text.</li>
+<li>Start with Windows is on for a new install; unticking it removes the Windows startup entry at once, ticking it adds it. No administrator rights are needed.</li>
+<li>The OBS connection switch is off and changes nothing else in this version.</li>
+<li>Set up again opens the setup wizard; the old sign-in stays until the new one succeeds.</li>
+<li>Changes apply immediately and survive an app restart. Closing the window leaves uploads running and releases the WebView.</li>
+<li>Keyboard operable; text readable at 125% scaling; no secret or token is ever shown.</li>
+</ul>
+</body></html>
