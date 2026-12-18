@@ -32,6 +32,7 @@ code_ref: "unknown"
 | CNM-D14 | No test writes to the owner's real profile | closed | - |
 | CNM-D15 | Phase 5 scope, uninstall switch, author and icon | closed | CNM-D4, CNM-D5 |
 | CNM-D16 | Who decides what | closed | CNM-D14 |
+| CNM-D17 | Public pages use system fonts | closed | CNM-D16 |
 | CNM-Q4 | Wizard step 3 wording for the Testing path | closed | CNM-D7, CNM-D6 |
 
 ## Closed decisions
@@ -145,6 +146,9 @@ code_ref: "unknown"
 
 - Decision: small, technical and reversible questions are decided without the owner: by the implementer when the pack already gives a direction (recorded here and mentioned in one line in the next report), otherwise by the project coordinator on a recommendation. The owner decides only big questions: anything public (push, release), deleting or rewriting data that cannot be recovered, money or accounts, real-machine writes under the per-run rule (CNM-D14), a UI sketch or design pick, and a change of scope or product direction. Big questions keep the write-back: what, steps, backup, rollback, exit criteria. Recorded 2026-12-18.
 - Source: a standing rule from the owner, relayed by the project coordinator; not the owner's verbatim words.
+### CNM-D17: Public pages use system fonts
+
+- Decision: the README pictures and the landing page use the system font stack only, no web font, so a visitor's browser asks no font host. The landing keeps the wizard's line "about 5 minutes, once". Decided 2026-12-18 under CNM-D16 (small, reversible; follows the no-telemetry rule and the wizard copy).
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
 - Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.
