@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cinémoire pictures</title>
-<!-- Source of banner, queue and timeline (light and dark WebP in the folder above).
+<!-- Source of queue (light and dark WebP in the folder above).
 Render each .item of this page to light and dark WebP files in docs/assets with any headless browser.
 Signature:
 1. Concept: a recording kept like a memory; the record dot held inside a ring, quiet and private.
@@ -13,12 +13,6 @@ Signature:
 <svg width="0" height="0" style="position:absolute"><symbol id="o" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="none" style="stroke:var(--red)" stroke-width="16"/><circle cx="50" cy="50" r="14" style="fill:var(--red)"/></symbol>
 <symbol id="tile" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#f6f5f2" stroke="#d9d7d1" stroke-width="1.5"/><circle cx="32" cy="32" r="17" fill="none" stroke="#8a1f2d" stroke-width="5"/><circle cx="32" cy="32" r="8" fill="#8a1f2d"/></symbol></svg>
 <div class="sheet">
-
-<div class="item" id="banner" style="width:1200px;height:360px">
- <div style="position:absolute;left:80px;top:96px"><div class="wm" style="font-size:132px">Cin&eacute;m<svg class="o"><use href="#o"/></svg>ire</div>
- <div class="muted" style="font-size:28px;margin-top:22px;padding-left:4px">Your screen recordings, kept private and dated.</div></div>
- <svg width="104" height="104" style="position:absolute;right:80px;top:124px"><use href="#tile"/></svg>
-</div>
 
 <div class="item" id="queue" style="width:1200px;height:600px">
  <div class="win" style="position:absolute;left:60px;top:44px;width:760px">
@@ -34,18 +28,6 @@ Signature:
   <div style="margin-bottom:34px"><span style="color:var(--red);font-weight:600">The date is in the title.</span><div class="muted">Each row starts with the recording date.</div></div>
   <div style="margin-bottom:34px"><span style="color:var(--red);font-weight:600">Every state is named.</span><div class="muted">Queued, Uploading, Processing, Done, Failed, Paused.</div></div>
   <div><span style="color:var(--red);font-weight:600">A failure keeps the file.</span><div class="muted">If YouTube fails a video, the local file stays and Retry is offered.</div></div>
- </div>
-</div>
-
-<div class="item" id="timeline" style="width:1200px;height:340px">
- <div style="position:absolute;left:60px;right:60px;top:100px;border-top:2px solid var(--line)"></div>
- <div style="position:absolute;left:60px;top:46px;font-size:19px" class="muted">One recording, start to finish. An example; the time each step takes varies.</div>
- <div style="position:absolute;left:60px;right:60px;top:84px;display:flex;justify-content:space-between">
-  <div style="width:196px"><svg width="32" height="32"><use href="#o"/></svg><div style="font-weight:600;margin-top:12px">You stop recording</div><div class="muted">Cin&eacute;moire waits until the file is closed.</div></div>
-  <div style="width:196px"><svg width="32" height="32"><use href="#o"/></svg><div style="font-weight:600;margin-top:12px">Upload, private</div><div class="muted">Title: <span style="font-family:Consolas,monospace;font-size:15px">2026-12-18 14-03 - Session</span></div></div>
-  <div style="width:196px"><svg width="32" height="32"><use href="#o"/></svg><div style="font-weight:600;margin-top:12px">It resumes if it must</div><div class="muted">After a network drop or a restart, from where it stopped.</div></div>
-  <div style="width:196px"><svg width="32" height="32"><use href="#o"/></svg><div style="font-weight:600;margin-top:12px">YouTube processes it</div><div class="muted">The row shows Processing.</div></div>
-  <div style="width:196px"><svg width="32" height="32"><use href="#o"/></svg><div style="font-weight:600;margin-top:12px">File to the Recycle Bin</div><div class="muted">Only after YouTube reports it processed.</div></div>
  </div>
 </div>
 
