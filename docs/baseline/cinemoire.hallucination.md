@@ -33,6 +33,7 @@ code_ref: "unknown"
 | CNM-D15 | Phase 5 scope, uninstall switch, author and icon | closed | CNM-D4, CNM-D5 |
 | CNM-D16 | Who decides what | closed | CNM-D14 |
 | CNM-D17 | Public pages use system fonts | closed | CNM-D16 |
+| CNM-D18 | Brand, README, landing and license | closed | CNM-D15, CNM-D17 |
 | CNM-Q4 | Wizard step 3 wording for the Testing path | closed | CNM-D7, CNM-D6 |
 
 ## Closed decisions
@@ -148,7 +149,11 @@ code_ref: "unknown"
 - Source: a standing rule from the owner, relayed by the project coordinator; not the owner's verbatim words.
 ### CNM-D17: Public pages use system fonts
 
-- Decision: the README pictures and the landing page use the system font stack only, no web font, so a visitor's browser asks no font host. The landing keeps the wizard's line "about 5 minutes, once". Also decided by the project coordinator under CNM-D16: the tagline "Your screen recordings, kept private and dated." and a still README banner. Open with the owner: the variant pick for brand, README and landing, and a LICENSE. Decided 2026-12-18 under CNM-D16 (small, reversible; follows the no-telemetry rule and the wizard copy).
+- Decision: the README pictures and the landing page use the system font stack only, no web font, so a visitor's browser asks no font host. The landing keeps the wizard's line "about 5 minutes, once". Also decided by the project coordinator under CNM-D16: the tagline "Your screen recordings, kept private and dated." and a still README banner. The variant picks and the license are in CNM-D18. Decided 2026-12-18 under CNM-D16 (small, reversible; follows the no-telemetry rule and the wizard copy).
+### CNM-D18: Brand, README, landing and license
+
+- Decision: brand variant B (serif wordmark where the ring-and-dot mark stands in for the "o"; the app icon stays icon A), README variant B (one recording from start to finish: queue window picture and a timeline, still banner, the agreed tagline), landing page variant A (the animated journey from recording to private upload to Recycle Bin, one self-contained page for GitHub Pages, system fonts, nothing loaded from outside), license GNU AGPL-3.0 with the copyright holder the-khiem7. Sketches: .frontdoor/board (local). Pushing, enabling GitHub Pages and updating the release wait for the owner's go. Recorded 2026-12-18.
+- Owner's words (verbatim): brand "B Vòng tròn thay chữ o"; README "B Một bản ghi từ đầu đến cuối"; landing "A Hành trình có hoạt ảnh"; license "AGPL".
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
 - Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.
