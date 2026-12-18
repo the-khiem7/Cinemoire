@@ -90,4 +90,5 @@ Queue window and tray menu sketches approved by the owner 2026-12-18; unblocked.
 ## Next action
 
 - Released 0.1.0: https://github.com/the-khiem7/Cinemoire/releases/tag/v0.1.0 (tag v0.1.0 on 07484b7; Cinemoire.exe SHA-256 0ec3de91c12b5a3f131bc170f5bb01a73bea79a056073360621af33c7aed2f71).
-- Open: a real -uninstall run (needs a per-run yes); title bar and tray icon check in the running app; brand, full README and landing page with the frontdoor skills, each with a sketch for approval.
+- Real -uninstall run done 2026-12-18 on the release exe: approved text shown, Yes removed the Run and StartupApproved values, notification keys, credentials, app data and WebView2 folder; nothing else changed. Title bar shows icon A; the tray icon could not be reached by automation and is unchecked. Every exe path registers its own notification activator key, so test builds leave keys that one uninstall cannot see; three such leftovers were removed by hand.
+- Open: tray icon check by eye; brand, full README and landing page with the frontdoor skills, each with a sketch for approval.
