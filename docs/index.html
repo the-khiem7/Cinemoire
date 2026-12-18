@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinémoire: your screen recordings, kept private and dated</title>
+<meta name="description" content="Cinémoire is a small Windows tray app. It uploads your finished screen recordings to your own YouTube channel as private videos, keeps the recording date, and moves the local file to the Recycle Bin once YouTube has processed it.">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%23f6f5f2' stroke='%23d9d7d1' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%238a1f2d' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%238a1f2d'/%3E%3C/svg%3E">
+<!-- One self-contained page: inline CSS, JS and SVG, system fonts, nothing is fetched from outside. Source of the look: docs/assets/source/brand.html -->
+<script>try{var t=localStorage.getItem('cnm-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--paper:#f6f5f2;--card:#fff;--ink:#1c1c1e;--muted:#66666b;--line:#d9d7d1;--soft:#ecebe6;--red:#8a1f2d;--btn:#1c1c1e;--btnt:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#1c1c1e;--card:#242427;--ink:#f6f5f2;--muted:#a3a3a8;--line:#3d3d42;--soft:#2c2c30;--red:#e8606d;--btn:#f6f5f2;--btnt:#1c1c1e}}
+:root[data-theme=dark]{--paper:#1c1c1e;--card:#242427;--ink:#f6f5f2;--muted:#a3a3a8;--line:#3d3d42;--soft:#2c2c30;--red:#e8606d;--btn:#f6f5f2;--btnt:#1c1c1e}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--red)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:8px 12px;z-index:9}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.wm{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em;line-height:1;white-space:nowrap;font-size:30px;text-decoration:none;color:var(--ink)}
+.wm .o{display:inline-block;width:.52em;height:.52em;vertical-align:-.012em;margin:0 .015em}
+.o circle:first-child{stroke:var(--red)}.o circle:last-child{fill:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--btn);color:var(--btnt);border:1px solid var(--btn);border-radius:8px;padding:10px 20px;font:600 16px "Segoe UI",system-ui,sans-serif;text-decoration:none;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.muted{color:var(--muted)}.small{font-size:15px}
+.hero{text-align:center;padding:36px 0 12px}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.1;font-weight:600;margin:0 auto;max-width:760px}
+.lead{max-width:640px;margin:18px auto 24px;color:var(--muted);font-size:20px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.stage{position:relative;margin:34px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);height:250px;overflow:hidden}
+.zone{position:absolute;top:50%;transform:translateY(-50%);width:210px;padding:12px;border:1.5px dashed var(--line);border-radius:10px;font-size:15px;color:var(--muted);text-align:center;transition:border-color .4s,color .4s}
+.z1{left:24px}.z2{left:50%;margin-left:-135px;width:270px;border-style:solid}.z3{right:24px}
+.stage[data-step="1"] .z1,.stage[data-step="2"] .z2,.stage[data-step="3"] .z2,.stage[data-step="5"] .z3{border-color:var(--red);color:var(--ink)}
+.row{font-size:15px;text-align:left;color:var(--ink);min-height:23px}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:14px;margin-left:6px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}.bar b{display:block;height:100%;width:0;background:var(--red);transition:width 1.4s linear}
+.stage[data-step="2"] .bar b,.stage[data-step="3"] .bar b,.stage[data-step="4"] .bar b,.stage[data-step="5"] .bar b{width:100%}
+.stage[data-step="2"] .bar b{width:62%}
+.chip{position:absolute;top:calc(50% - 17px);left:36px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:14px Consolas,monospace;opacity:0;transition:left 1.1s ease,opacity .4s}
+.stage[data-step="1"] .chip{opacity:1;left:36px}
+.stage[data-step="2"] .chip{opacity:1;left:calc(50% - 60px)}
+.stage[data-step="4"] .chip{opacity:1;left:calc(100% - 150px)}
+.js-reduced .stage *{transition-duration:.01s!important}
+.cap{min-height:26px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;margin:0 0 16px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 4px;font-size:17px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px}
+ol.steps{margin:0;padding-left:22px;max-width:700px}ol.steps li{margin:6px 0}
+code{font-family:Consolas,"Cascadia Mono",monospace;background:var(--soft);padding:1px 6px;border-radius:4px;font-size:15px}
+footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+@media(max-width:720px){
+ .stage{height:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+ .zone,.z1,.z2,.z3{position:static;transform:none;width:100%;margin:0}
+ .chip{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+ <a class="wm" href="#" aria-label="Cinémoire">Cin&eacute;m<svg class="o" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="none" stroke-width="16"/><circle cx="50" cy="50" r="14"/></svg>ire</a>
+ <button class="btn ghost" id="theme" type="button" aria-pressed="false">Light / dark</button>
+</header>
+<main id="main">
+<div class="wrap hero">
+ <h1>Stop recording. It uploads, private and dated.</h1>
+ <p class="lead">Cinémoire is a small Windows tray app. It uploads your finished screen recordings to your own YouTube channel as private videos, keeps the recording date, then moves the local file to the Recycle Bin.</p>
+ <div class="acts"><a class="btn" href="https://github.com/the-khiem7/Cinemoire/releases/latest">Download for Windows</a><button class="btn ghost" id="replay" type="button">Replay the journey</button></div>
+ <p class="small muted" style="margin:12px 0 0">Windows 10 or 11 with WebView2. Not code signed.</p>
+ <div class="stage" id="stage" data-step="0" role="img" aria-label="Animated example: a recording file in your folder is uploaded to your YouTube channel as a private video titled with its date, then the local file goes to the Recycle Bin.">
+  <div class="zone z1" id="z1">Your recording folder<br><span class="small" id="fname">waiting for a recording</span></div>
+  <div class="zone z2"><div class="row" id="ytt">Your YouTube channel</div><div class="bar"><b></b></div><div class="small muted" id="st" style="margin-top:6px">nothing yet</div></div>
+  <div class="zone z3" id="z3">Recycle Bin<br><span class="small" id="binst">empty of this file</span></div>
+  <div class="chip" id="chip">Session.mkv</div>
+ </div>
+ <p class="muted cap" id="cap" aria-live="polite">An example. How long each step takes varies.</p>
+</div>
+
+<section id="how"><div class="wrap"><h2>How it works</h2><div class="grid">
+ <div class="card"><h3><span class="dot"></span>It notices</h3>It watches your recording folder and waits until the file is closed.</div>
+ <div class="card"><h3><span class="dot"></span>It uploads private</h3>Every upload is private. It resumes after a network drop or a restart.</div>
+ <div class="card"><h3><span class="dot"></span>It keeps the date</h3>The recording date goes in the title and the video details.</div>
+ <div class="card"><h3><span class="dot"></span>It frees the disk</h3>After YouTube has processed the video, the local file goes to the Recycle Bin. If processing fails, the file stays.</div>
+</div></div></section>
+
+<section id="first-run"><div class="wrap"><h2>First run: about 5 minutes, once</h2>
+ <p class="muted" style="max-width:700px">You use your own Google Cloud project, so the upload quota is yours. A setup wizard walks you through it.</p>
+ <ol class="steps"><li>Welcome.</li><li>Create a Google project and enable YouTube Data API v3.</li><li>Set the consent screen to &ldquo;In production&rdquo;, or stay in &ldquo;Testing&rdquo; if Google does not allow publishing.</li><li>Add your client: a Desktop OAuth client, pasted as JSON.</li><li>Sign in with Google. The sign-in is kept in Windows Credential Manager.</li><li>Pick the folder where OBS saves recordings.</li></ol>
+</div></section>
+
+<section id="good"><div class="wrap"><h2>Good to know</h2><div class="grid">
+ <div class="card"><h3>Sign-in lasts 7 days in Testing</h3>While the consent screen is in Testing, Google signs you out every 7 days. The app shows &ldquo;signed out&rdquo; and asks you to sign in again.</div>
+ <div class="card"><h3>Long videos</h3>Videos over 15 minutes need a phone-verified YouTube channel.</div>
+ <div class="card"><h3>Google warns about the app</h3>Sign-in shows that the app is not verified, because it runs on your own Google project.</div>
+ <div class="card"><h3>Not code signed</h3>Cinemoire.exe is not code signed, so Windows SmartScreen warns on the first run.</div>
+</div></div></section>
+
+<section id="download"><div class="wrap"><h2>Get it, or remove it</h2>
+ <p>Download <code>Cinemoire.exe</code> and <code>Cinemoire.exe.sha256</code> from the latest release, check the hash, and run it. There is no installer.</p>
+ <p>To remove it, run <code>Cinemoire.exe -uninstall</code>. Your recordings and your YouTube videos are not touched.</p>
+ <p class="acts" style="justify-content:flex-start"><a class="btn" href="https://github.com/the-khiem7/Cinemoire/releases/latest">Download for Windows</a><a class="btn ghost" href="https://github.com/the-khiem7/Cinemoire#readme">Read the README</a></p>
+</div></section>
+</main>
+<footer><div class="wrap">Made by the-khiem7. Licensed under the GNU AGPL-3.0. <a href="https://github.com/the-khiem7/Cinemoire/blob/main/LICENSE">See LICENSE</a>.</div></footer>
+<script>
+(function(){
+var d=document.documentElement,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(rm)d.classList.add('js-reduced');
+var th=document.getElementById('theme');
+function isDark(){return (d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'}
+function sync(){th.setAttribute('aria-pressed',isDark())}
+th.onclick=function(){d.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('cnm-theme',d.dataset.theme)}catch(e){}sync()};sync();
+var S=document.getElementById('stage'),ytt=document.getElementById('ytt'),st=document.getElementById('st'),cap=document.getElementById('cap'),fn=document.getElementById('fname'),bs=document.getElementById('binst'),T=[];
+function at(ms,f){T.push(setTimeout(f,ms*(rm?.4:1)))}
+function step(n,y,s,c,f,b){S.dataset.step=n;if(y!=null)ytt.innerHTML=y;if(s!=null)st.textContent=s;if(c!=null)cap.textContent=c;if(f!=null)fn.textContent=f;if(b!=null)bs.textContent=b}
+var TITLE='<b>2026-12-18 14-03 - Session</b><span class="badge">Private</span>';
+function reset(){T.forEach(clearTimeout);T=[];step(0,'Your YouTube channel','nothing yet','','waiting for a recording','empty of this file')}
+function final(){T.forEach(clearTimeout);T=[];step(5,TITLE,'processed','Example: the recording is private, dated, and its local file is in the Recycle Bin.','Session.mkv, gone','Session.mkv moved here')}
+function run(){reset();
+ at(300,function(){step(1,null,null,'You stop recording. Cinémoire waits until the file is closed.','Session.mkv')});
+ at(1800,function(){step(2,TITLE,'uploading, private','It uploads as private, with the date in the title.')});
+ at(3800,function(){step(3,null,'YouTube is processing','YouTube processes the video.')});
+ at(5200,function(){step(4,null,'processed','Processed. The local file goes to the Recycle Bin.')});
+ at(6600,function(){step(5,null,null,'Done. An example; real timing varies.','Session.mkv, gone','Session.mkv moved here')})}
+document.getElementById('replay').onclick=run;
+if(rm)final();else run();
+})();
+</script>
+</body>
+</html>
