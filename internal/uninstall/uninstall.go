@@ -199,6 +199,39 @@ func (n NotificationRemover) Remove() error {
 			errs = append(errs, errors.New("the stored activator is not a GUID, left alone"))
 		}
 	}
+	errs = append(errs, n.removeCallbackKey())
 	errs = append(errs, n.Keys.DeleteTree(AppIDKey))
 	return errors.Join(errs...)
+}
+
+// CallbackCLSID is the fixed class ID that the toast library registers for its
+// notification callback, with LocalServer32 set to the exe that registered it.
+// Other apps that use the same library share this ID, so the key is removed
+// only when it points to Cinemoire.exe.
+const CallbackCLSID = "{0F82E845-CB89-4039-BDBF-67CA33254C76}"
+
+func (n NotificationRemover) removeCallbackKey() error {
+	key := fmt.Sprintf(clsidKeyPattern, CallbackCLSID)
+	cmd, ok, err := n.Keys.GetString(key+`\LocalServer32`, "")
+	if err != nil || !ok {
+		return err
+	}
+	if !strings.EqualFold(exeName(cmd), "Cinemoire.exe") {
+		return nil
+	}
+	return n.Keys.DeleteTree(key)
+}
+
+// exeName returns the file name of the program in a LocalServer32 command
+// line, which may be quoted and may carry arguments.
+func exeName(cmd string) string {
+	cmd = strings.TrimSpace(cmd)
+	if strings.HasPrefix(cmd, `"`) {
+		if end := strings.Index(cmd[1:], `"`); end >= 0 {
+			cmd = cmd[1 : end+1]
+		}
+	} else if i := strings.Index(strings.ToLower(cmd), ".exe "); i >= 0 {
+		cmd = cmd[:i+4]
+	}
+	return filepath.Base(strings.ReplaceAll(cmd, `\`, "/"))
 }

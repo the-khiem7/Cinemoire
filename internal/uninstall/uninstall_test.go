@@ -257,3 +257,40 @@ func TestNotificationImageOnlyWithAGUID(t *testing.T) {
 		}
 	}
 }
+
+func TestCallbackKeyRemovedOnlyWhenItIsOurs(t *testing.T) {
+	key := `Software\Classes\CLSID\` + CallbackCLSID
+	cases := []struct {
+		cmd  string
+		want bool
+	}{
+		{`C:\Apps\Cinemoire.exe`, true},
+		{`"C:\Program Files\Tools\cinemoire.exe" %1`, true},
+		{`"C:\Apps\Other.exe" %1`, false},
+		{`C:\Apps\Cinemoire.exe.bak`, false},
+	}
+	for _, c := range cases {
+		k := &fakeKeys{values: map[string]string{key + `\LocalServer32|`: c.cmd}}
+		if err := (NotificationRemover{Keys: k}).Remove(); err != nil {
+			t.Fatal(err)
+		}
+		got := false
+		for _, d := range k.deleted {
+			if d == key {
+				got = true
+			}
+		}
+		if got != c.want {
+			t.Errorf("%q: removed=%v, want %v", c.cmd, got, c.want)
+		}
+	}
+	k := &fakeKeys{values: map[string]string{}}
+	if err := (NotificationRemover{Keys: k}).Remove(); err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range k.deleted {
+		if d == key {
+			t.Error("removed a callback key that does not exist")
+		}
+	}
+}
