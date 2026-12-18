@@ -154,6 +154,7 @@ code_ref: "unknown"
 
 - Decision: brand variant B (serif wordmark where the ring-and-dot mark stands in for the "o"; the app icon stays icon A), README variant B (one recording from start to finish: queue window picture and a timeline, still banner, the agreed tagline), landing page variant A (the animated journey from recording to private upload to Recycle Bin, one self-contained page for GitHub Pages, system fonts, nothing loaded from outside), license GNU AGPL-3.0 with the copyright holder the-khiem7. Sketches: .frontdoor/board (local). Pushing, enabling GitHub Pages and updating the release wait for the owner's go. Recorded 2026-12-18.
 - README rule (owner taste, verbatim, said about another project and applied here): "cái readme chưa dùng nhiều visuall lắm. Tôi không thích kiểu liệt kê text box như thế, tất cả banner trong readme phải là mình minh họa". Every banner and section header in the README is our own illustration; lists and text boxes are drawn as pictures, commands stay copyable code.
+- README and landing direction (round 2): one large drawn scene per section beside short text, with the thread-and-objects timeline row for One recording and Known limits. Owner's words (verbatim): "B Mỗi phần một cảnh, kèm dòng thời gian của A".
 - Owner's words (verbatim): brand "B Vòng tròn thay chữ o"; README "B Một bản ghi từ đầu đến cuối"; landing "A Hành trình có hoạt ảnh"; license "AGPL".
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
