@@ -148,7 +148,7 @@ code_ref: "unknown"
 - Source: a standing rule from the owner, relayed by the project coordinator; not the owner's verbatim words.
 ### CNM-D17: Public pages use system fonts
 
-- Decision: the README pictures and the landing page use the system font stack only, no web font, so a visitor's browser asks no font host. The landing keeps the wizard's line "about 5 minutes, once". Decided 2026-12-18 under CNM-D16 (small, reversible; follows the no-telemetry rule and the wizard copy).
+- Decision: the README pictures and the landing page use the system font stack only, no web font, so a visitor's browser asks no font host. The landing keeps the wizard's line "about 5 minutes, once". Also decided by the project coordinator under CNM-D16: the tagline "Your screen recordings, kept private and dated." and a still README banner. Open with the owner: the variant pick for brand, README and landing, and a LICENSE. Decided 2026-12-18 under CNM-D16 (small, reversible; follows the no-telemetry rule and the wizard copy).
 ### CNM-Q4: Wizard step 3 wording for the Testing path
 
 - Decision: the wizard offers the Testing path in step 3 with the 7-day warning, next to "In production". Closed 2026-12-18.
