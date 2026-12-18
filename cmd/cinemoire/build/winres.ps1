@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 
 # The author name, as typed by the owner; used for CompanyName and LegalCopyright.
 $Author  = 'the-khiem7'
-$Version = '0.1.0'
+$Version = '0.1.1'
 $Product = "Cin$([char]0xE9)moire" # Cinémoire
 
 $here = $PSScriptRoot
